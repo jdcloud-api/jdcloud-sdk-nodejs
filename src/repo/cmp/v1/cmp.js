@@ -30,7 +30,7 @@ Service._services[serviceId] = true
 
 /**
  * cmp service.
- * @version 0.2.12
+ * @version 0.2.15
  */
 
 class CMP extends Service {
@@ -103,7 +103,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -271,7 +271,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -404,7 +404,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -517,7 +517,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -641,7 +641,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -768,7 +768,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -861,6 +861,10 @@ class CMP extends Service {
 - desc: 降序
 - asc: 升序
   optional
+      * @param {string} [opts.clientToken] - 创建事件时使用的幂等标识，最多64个字符，按该值精确匹配自定义运维事件。
+仅 eventType 为 Maintenance 或 HpcEvacuate 时生效；其他事件类型传入时返回空列表。
+与 filters 同时传入时取交集。
+  optional
       * @param {filter} [opts.filters] - &lt;b&gt;filters 中支持使用以下关键字进行过滤&lt;/b&gt;
 &#x60;eventId&#x60;: 运维事件ID，精确匹配，支持多个。
 &#x60;resourceId&#x60;: 资源ID，精确匹配，支持多个。
@@ -910,6 +914,9 @@ class CMP extends Service {
     if (opts.sort !== undefined && opts.sort !== null) {
       queryParams['sort'] = opts.sort
     }
+    if (opts.clientToken !== undefined && opts.clientToken !== null) {
+      queryParams['clientToken'] = opts.clientToken
+    }
     Object.assign(queryParams, super.buildFilterParam(opts.filters, 'filters'))
 
     let pathParams = {
@@ -917,7 +924,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -1003,6 +1010,10 @@ running：按开机意图执行，开机条件、调用、轮询及失败处理�
 stopped：不自动开机，包括失败后的兜底开机，并跳过原有running检查；不会主动关闭已运行的实例。
 本参数只控制恢复后的自动开机行为，不改变恢复成功判定。
   optional
+      * @param {string} [opts.mode] - 可选的处置模式。
+云主机实例缺省使用Recover走备机恢复，传Repair时走本地维修。
+异构实例传入该参数时忽略，目前仅支持Repair本地维修。
+  optional
       * @param {string} opts.resourceId - 资源ID，支持i-前缀的VM云主机实例和hpc-前缀的异构计算实例。
       * @param {string} [opts.description] - 故障描述，最长256个字符；必填且不能仅包含空白字符。
   optional
@@ -1054,6 +1065,9 @@ true仅支持云系统盘VM实例，保留系统盘和云数据盘，不支持�
     if (opts.targetState !== undefined && opts.targetState !== null) {
       postBody['targetState'] = opts.targetState
     }
+    if (opts.mode !== undefined && opts.mode !== null) {
+      postBody['mode'] = opts.mode
+    }
     if (opts.resourceId !== undefined && opts.resourceId !== null) {
       postBody['resourceId'] = opts.resourceId
     }
@@ -1083,7 +1097,7 @@ true仅支持云系统盘VM实例，保留系统盘和云数据盘，不支持�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -1227,7 +1241,7 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -1395,7 +1409,7 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -1523,7 +1537,7 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -1635,7 +1649,7 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -1762,7 +1776,7 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']
@@ -1872,7 +1886,7 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.12'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.15'
     }
 
     let contentTypes = ['application/json']

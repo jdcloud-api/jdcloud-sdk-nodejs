@@ -30,7 +30,7 @@ Service._services[serviceId] = true
 
 /**
  * kubernetes service.
- * @version 1.4.17
+ * @version 1.4.18
  */
 
 class KUBERNETES extends Service {
@@ -92,7 +92,7 @@ class KUBERNETES extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -210,7 +210,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -310,7 +310,7 @@ id - id，支持多个
       * @param {boolean} [opts.isCreditNic] - 是否开启授信网卡网络模式  optional
       * @param {array} [opts.azs] - 集群所在的az,边缘集群必填，中心可用区不填默认随机  optional
       * @param {nodeGroupSpec} [opts.nodeGroup] - 云主机节点组  optional
-      * @param {hpcNodeGroupSpec} [opts.hpcNodeGroup] - 异构节点组，仅授信网卡模式支持创建(isCreditNic&#x3D;true)  optional
+      * @param {hpcNodeGroupSpec} [opts.hpcNodeGroup] - 异构节点组，仅授信网卡模式支持创建(isCreditNic&#x3D;true),不支持同时创建hpcNodeGroup和nodeGroup  optional
       * @param {string} [opts.accessKey] - 用户的AccessKey，插件调用open-api时的认证凭证(已废弃)  optional
       * @param {string} [opts.secretKey] - 用户的SecretKey，插件调用open-api时的认证凭证(已废弃)  optional
       * @param {array} [opts.addonsConfig] - 集群组件配置  optional
@@ -432,7 +432,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -543,7 +543,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -666,7 +666,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -780,7 +780,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -922,7 +922,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -1043,7 +1043,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -1164,7 +1164,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -1279,7 +1279,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -1406,7 +1406,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -1527,7 +1527,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -1644,7 +1644,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -1780,7 +1780,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -1853,7 +1853,9 @@ id - id，支持多个
   }
 
   /**
-      *  查询集群创建、节点组创建和扩缩容操作的业务过程
+      *  查询集群创建、节点组创建、扩缩容和节点重置操作的业务过程。对于 node_reset，仅展示实际执行的 JKE 步骤，不展示 CMP 内部进度。
+JKE.NODE_RESET.FAILED 表示确认失败；JKE.NODE_RESET.OUTCOME_UNKNOWN 表示迁移结果未知，需先人工对账，不可直接重试。
+
       * @param {Object} opts - parameters
       * @param {string} opts.clusterId - 集群 ID
       * @param {string} opts.operationId - 操作 ID
@@ -1902,7 +1904,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -2030,7 +2032,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -2142,7 +2144,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -2230,6 +2232,7 @@ id - id，支持多个
       * @param {string} [opts.hpcClusterId] - 实例物理集群Id  optional
       * @param {string} [opts.resourceGroupId] - 节点组关联的资源组ID，不传为默认资源组  optional
       * @param {array} [opts.tags] - 异构节点组关联的资源标签  optional
+      * @param {nodeGroupNetworkSpec} [opts.nodeGroupNetwork] - 异构节点组的网络配置  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -2309,6 +2312,9 @@ id - id，支持多个
     if (opts.tags !== undefined && opts.tags !== null) {
       postBody['tags'] = opts.tags
     }
+    if (opts.nodeGroupNetwork !== undefined && opts.nodeGroupNetwork !== null) {
+      postBody['nodeGroupNetwork'] = opts.nodeGroupNetwork
+    }
 
     let queryParams = {}
 
@@ -2317,7 +2323,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -2427,7 +2433,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -2560,7 +2566,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -2638,7 +2644,7 @@ id - id，支持多个
       * @param {string} opts.nodeGroupId - 工作节点组 ID
       * @param {array} [opts.instances] - 异构实例id列表  optional
       * @param {string} [opts.password] - 导入异构实例密码，密码规范参考：[公共参数规范](https://docs.jdcloud.com/cn/virtual-machines/api/general_parameters)  optional
-      * @param {array} [opts.keyNames] - SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。  optional
+      * @param {array} [opts.keyNames] - SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。密码和密钥至少传一个  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -2687,7 +2693,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -2827,7 +2833,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -2921,6 +2927,13 @@ id - id，支持多个
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
+      * @param string operationId  所有成功受理的重置请求均返回此 ID。通过 DescribeOperation 查询本次实际执行的 JKE 步骤（recover、stop、rebuild、start）和失败原因，不展示 CMP 内部进度。
+JKE.NODE_RESET.FAILED 表示确认失败；JKE.NODE_RESET.OUTCOME_UNKNOWN 表示迁移结果未知，请先人工对账，勿直接重试。
+
+      * @param string recoverClientToken  仅在 recover 为 true 且重置请求成功受理时返回。
+将此值作为 clientToken 查询 CMP 任务。迁移恢复事件异步创建，受理后可能暂时查不到。
+CMP 查询仅覆盖系统重建和启动之前的迁移恢复阶段。
+
       */
 
   resetNode (opts, regionId = this.config.regionId, callback) {
@@ -2983,7 +2996,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -3103,7 +3116,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -3279,7 +3292,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -3390,7 +3403,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -3533,7 +3546,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -3643,7 +3656,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -3769,7 +3782,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -3889,7 +3902,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -4012,7 +4025,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -4132,7 +4145,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -4209,8 +4222,8 @@ clusterName - 根据 cluster 名称查询
       * @param {Object} opts - parameters
       * @param {string} opts.nodeGroupId - 工作节点组 ID
       * @param {array} [opts.instances] - 云主机实例id列表  optional
-      * @param {string} opts.password - 导入云主机密码，密码规范参考：[公共参数规范](https://docs.jdcloud.com/cn/virtual-machines/api/general_parameters)
-      * @param {array} [opts.keyNames] - SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。  optional
+      * @param {string} [opts.password] - 导入云主机密码，密码规范参考：[公共参数规范](https://docs.jdcloud.com/cn/virtual-machines/api/general_parameters)  optional
+      * @param {array} [opts.keyNames] - SSH密钥对名称，当前仅支持一个。使用中的SSH密钥请勿删除。密码和密钥至少传一个  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -4235,11 +4248,6 @@ clusterName - 根据 cluster 名称查询
         "Missing the required parameter 'opts.nodeGroupId' when calling importInstancesToNodeGroup"
       )
     }
-    if (opts.password === undefined || opts.password === null) {
-      throw new Error(
-        "Missing the required parameter 'opts.password' when calling importInstancesToNodeGroup"
-      )
-    }
 
     let postBody = {}
     if (opts.instances !== undefined && opts.instances !== null) {
@@ -4260,7 +4268,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -4366,7 +4374,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -4473,7 +4481,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -4600,7 +4608,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -4716,7 +4724,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -4894,7 +4902,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -5005,7 +5013,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -5124,7 +5132,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -5238,7 +5246,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']
@@ -5345,7 +5353,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.17'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
     }
 
     let contentTypes = ['application/json']

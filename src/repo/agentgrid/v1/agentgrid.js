@@ -30,7 +30,7 @@ Service._services[serviceId] = true
 
 /**
  * agentgrid service.
- * @version 1.0.2
+ * @version 1.0.22
  */
 
 class AGENTGRID extends Service {
@@ -49,6 +49,7 @@ class AGENTGRID extends Service {
 
 ## 接口说明
 - 支持按 Browser Tool ID 批量查询。
+- 支持按用户标签和资源组 ID 过滤，返回结果包含标签、资源组 ID 和资源配置。
 
       * @param {Object} opts - parameters
       * @param {integer} [opts.pageSize] - 每页返回的数据条数。取值范围 10～100，默认值为 10。  optional
@@ -57,6 +58,8 @@ class AGENTGRID extends Service {
 - browserToolId：按 Browser Tool ID 精确匹配，支持多个值。
 - name：按 Browser Tool 名称模糊匹配，仅支持单个值。
   optional
+      * @param {tagFilter} [opts.tags] - 按 Browser Tool 用户标签过滤。  optional
+      * @param {string} [opts.resourceGroupIds] - 按 Browser Tool 所属资源组 ID 过滤。  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -87,13 +90,18 @@ class AGENTGRID extends Service {
       queryParams['pageNumber'] = opts.pageNumber
     }
     Object.assign(queryParams, super.buildFilterParam(opts.filters, 'filters'))
+    Object.assign(queryParams, super.buildTagFilterParam(opts.tags, 'tags'))
+    Object.assign(
+      queryParams,
+      super.buildArrayParam(opts.resourceGroupIds, 'resourceGroupIds')
+    )
 
     let pathParams = {
       regionId: regionId
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -170,6 +178,7 @@ class AGENTGRID extends Service {
 
 ## 接口说明
 - 支持通过 &#x60;clientToken&#x60; 保证请求幂等性。
+- 支持在创建时指定用户标签和资源组，创建成功后自动上报资源中心。
 - 创建成功后由服务端自动生成 &#x60;apiKey&#x60;。
 - Browser Tool 状态包括：&#x60;pending&#x60;（已受理，等待资源准备）、&#x60;ready&#x60;（可创建 Session）、&#x60;failed&#x60;（处理失败）、&#x60;deleting&#x60;（删除中）、&#x60;deleted&#x60;（已删除）。
 - 本接口为异步接口。请求受理成功后，资源通常先进入 &#x60;pending&#x60;，待底层资源准备完成后进入 &#x60;ready&#x60;；如创建失败则进入 &#x60;failed&#x60;。建议通过“查询 Browser Tool 详情”或“查询 Browser Tool 列表”轮询确认最终状态。
@@ -177,9 +186,13 @@ class AGENTGRID extends Service {
       * @param {Object} opts - parameters
       * @param {string} opts.name - Browser Tool 名称。长度为 1~32 个字符，可包含中文、数字、大小写字母、下划线、中划线或点。
       * @param {string} [opts.description] - Browser Tool 描述信息，长度不超过 256 个字符。  optional
+      * @param {resourceConfiguration} [opts.resourceConfiguration] - Browser Tool 资源配置；不指定时使用 1 vCPU、2 GiB 内存。  optional
+      * @param {logConfiguration} [opts.logConfiguration] - Browser Tool 云日志投递配置。不传或 enabled&#x3D;false 时不开启日志投递。  optional
       * @param {string} [opts.authenticationType] - Browser Tool 鉴权方式，当前仅支持 &#x60;API_KEY&#x60;  optional
       * @param {string} opts.networkConfiguration - Code Interpreter 网络配置。支持 public｜sandbox 两种。
       * @param {string} [opts.clientToken] - 用于保证请求幂等性。  optional
+      * @param {array} [opts.tags] - Browser Tool 用户标签配置。  optional
+      * @param {string} [opts.resourceGroupId] - Browser Tool 所属资源组 ID；不指定时使用默认资源组。  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -222,6 +235,15 @@ class AGENTGRID extends Service {
       postBody['description'] = opts.description
     }
     if (
+      opts.resourceConfiguration !== undefined &&
+      opts.resourceConfiguration !== null
+    ) {
+      postBody['resourceConfiguration'] = opts.resourceConfiguration
+    }
+    if (opts.logConfiguration !== undefined && opts.logConfiguration !== null) {
+      postBody['logConfiguration'] = opts.logConfiguration
+    }
+    if (
       opts.authenticationType !== undefined &&
       opts.authenticationType !== null
     ) {
@@ -236,6 +258,12 @@ class AGENTGRID extends Service {
     if (opts.clientToken !== undefined && opts.clientToken !== null) {
       postBody['clientToken'] = opts.clientToken
     }
+    if (opts.tags !== undefined && opts.tags !== null) {
+      postBody['tags'] = opts.tags
+    }
+    if (opts.resourceGroupId !== undefined && opts.resourceGroupId !== null) {
+      postBody['resourceGroupId'] = opts.resourceGroupId
+    }
 
     let queryParams = {}
 
@@ -244,7 +272,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -356,7 +384,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -471,7 +499,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -602,7 +630,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -685,7 +713,8 @@ class AGENTGRID extends Service {
       * @param {Object} opts - parameters
       * @param {string} opts.browserToolId - Browser Tool ID
       * @param {string} [opts.name] - Session 名称。  optional
-      * @param {integer} [opts.maxLifeTime] - Session 最大存活时长（秒）。取值范围 60～28800，默认值为 28800。  optional
+      * @param {boolean} [opts.persistent] - 是否开启长程运行。开启后 Session 不受最大生命周期限制，需要主动删除。  optional
+      * @param {integer} [opts.maxLifeTime] - Session 最大生命周期，单位为秒。仅在 persistent 为 false 时生效，取值范围为 60～28800，默认值为 28800。  optional
       * @param {string} [opts.clientToken] - 用于保证请求幂等性。  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
@@ -717,6 +746,9 @@ class AGENTGRID extends Service {
     if (opts.name !== undefined && opts.name !== null) {
       postBody['name'] = opts.name
     }
+    if (opts.persistent !== undefined && opts.persistent !== null) {
+      postBody['persistent'] = opts.persistent
+    }
     if (opts.maxLifeTime !== undefined && opts.maxLifeTime !== null) {
       postBody['maxLifeTime'] = opts.maxLifeTime
     }
@@ -732,7 +764,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -851,7 +883,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -974,7 +1006,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -1092,7 +1124,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -1204,7 +1236,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -1313,7 +1345,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -1424,7 +1456,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -1519,7 +1551,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -1614,7 +1646,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -1709,7 +1741,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -1782,10 +1814,592 @@ class AGENTGRID extends Service {
   }
 
   /**
+      *  分页查询当前账户在当前地域的预热镜像。
+      * @param {Object} opts - parameters
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页条数，取值 1～100。  optional
+      * @param {filter} [opts.filters] - 按 name 过滤时，仅接受一个非空值，匹配名称中包含该值的镜像。按 imageId 过滤时，接受一个或多个镜像 ID，精确匹配其中任意一个。
+查询串中的过滤条件和过滤值均从 1 开始连续编号。同时提供 name 和 imageId 时取交集。operator 可省略或填 eq，具体匹配方式由过滤键决定。
+  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param integer total  分页前符合过滤条件的记录总数。
+      * @param preheatedImageView preheatedImages
+      */
+
+  describePreheatedImages (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describePreheatedImages"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+    Object.assign(queryParams, super.buildFilterParam(opts.filters, 'filters'))
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describePreheatedImages with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/preheatedImages',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  提交镜像预热请求。使用返回的 imageId 查询预热进度。
+      * @param {Object} opts - parameters
+      * @param {string} opts.imageUri - 调用方有权访问的原始 JCR 镜像地址，格式为 &lt;registry&gt;.jcr.service.jdcloud.com/&lt;repository&gt;:&lt;tag&gt;，最长 1024 字节。
+例如 team-cn-north-1.jcr.service.jdcloud.com/project/app:v1。仅支持带显式 tag 的镜像引用，地址不可包含 digest 或查询串。
+
+      * @param {string} [opts.name] - 镜像展示名称，最多 128 个字符。创建时默认空字符串。  optional
+      * @param {string} [opts.description] - 镜像说明，最多 256 个字符。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param string imageId  预热镜像 ID。
+      */
+
+  preheatImage (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  preheatImage"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.imageUri === undefined || opts.imageUri === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.imageUri' when calling preheatImage"
+      )
+    }
+
+    let postBody = {}
+    if (opts.imageUri !== undefined && opts.imageUri !== null) {
+      postBody['imageUri'] = opts.imageUri
+    }
+    if (opts.name !== undefined && opts.name !== null) {
+      postBody['name'] = opts.name
+    }
+    if (opts.description !== undefined && opts.description !== null) {
+      postBody['description'] = opts.description
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call preheatImage with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/preheatedImages',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  按镜像 ID 查询预热记录。
+      * @param {Object} opts - parameters
+      * @param {string} opts.imageId - 预热镜像 ID，由 pi- 和 10 位小写英文字母或数字组成。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param preheatedImageView preheatedImage
+      */
+
+  describePreheatedImage (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describePreheatedImage"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.imageId === undefined || opts.imageId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.imageId' when calling describePreheatedImage"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      imageId: opts.imageId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describePreheatedImage with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/preheatedImages/{imageId}',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  修改预热镜像的名称或说明。至少提供一项。省略的字段保留原值，传入空字符串可清空该字段。
+      * @param {Object} opts - parameters
+      * @param {string} opts.imageId - 预热镜像 ID，由 pi- 和 10 位小写英文字母或数字组成。
+      * @param {string} [opts.name] - 镜像展示名称，最多 128 个字符。创建时默认空字符串。  optional
+      * @param {string} [opts.description] - 镜像说明，最多 256 个字符。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  updatePreheatedImage (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  updatePreheatedImage"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.imageId === undefined || opts.imageId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.imageId' when calling updatePreheatedImage"
+      )
+    }
+
+    let postBody = {}
+    if (opts.name !== undefined && opts.name !== null) {
+      postBody['name'] = opts.name
+    }
+    if (opts.description !== undefined && opts.description !== null) {
+      postBody['description'] = opts.description
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      imageId: opts.imageId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call updatePreheatedImage with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/preheatedImages/{imageId}',
+      'PATCH',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  删除指定的预热镜像。
+      * @param {Object} opts - parameters
+      * @param {string} opts.imageId - 预热镜像 ID，由 pi- 和 10 位小写英文字母或数字组成。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  deletePreheatedImage (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  deletePreheatedImage"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.imageId === undefined || opts.imageId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.imageId' when calling deletePreheatedImage"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      imageId: opts.imageId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call deletePreheatedImage with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/preheatedImages/{imageId}',
+      'DELETE',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
       *  查询 Runtime 列表，默认返回当前生效版本的信息。
 
 ## 接口说明
-- 支持分页、排序、条件过滤与标签过滤。
+- 支持分页、条件过滤、标签过滤与资源组过滤。
+- 返回结果包含 Runtime 的用户标签、资源组 ID 和当前版本资源配置。
+- 挂载 CFS 子目录时，&#x60;versionView.fileSystem.cfsAccessPoints[].path&#x60; 返回卷内目录。挂载卷根时省略该字段。
 - Runtime 状态包括：&#x60;pending&#x60;、&#x60;creating&#x60;、&#x60;running&#x60;、&#x60;updating&#x60;、&#x60;failed&#x60;、&#x60;deleted&#x60;。
 - 返回结果中的 &#x60;state&#x60; 表示 Runtime 当前整体状态；&#x60;versionView.state&#x60; 表示本次返回版本的状态。
 
@@ -1797,6 +2411,8 @@ class AGENTGRID extends Service {
 &#x60;runtimeName&#x60;：按 Runtime 名称模糊匹配，仅支持单个值。
 &#x60;state&#x60;：按 Runtime 状态过滤，支持多个值。可选值：&#x60;pending&#x60;、&#x60;creating&#x60;、&#x60;running&#x60;、&#x60;updating&#x60;、&#x60;failed&#x60;、&#x60;deleted&#x60;
   optional
+      * @param {tagFilter} [opts.tags] - 按 Runtime 用户标签过滤；不同标签条件之间取交集。  optional
+      * @param {string} [opts.resourceGroupIds] - 按 Runtime 所属资源组 ID 过滤。  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -1827,13 +2443,18 @@ class AGENTGRID extends Service {
       queryParams['pageNumber'] = opts.pageNumber
     }
     Object.assign(queryParams, super.buildFilterParam(opts.filters, 'filters'))
+    Object.assign(queryParams, super.buildTagFilterParam(opts.tags, 'tags'))
+    Object.assign(
+      queryParams,
+      super.buildArrayParam(opts.resourceGroupIds, 'resourceGroupIds')
+    )
 
     let pathParams = {
       regionId: regionId
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -1911,6 +2532,9 @@ class AGENTGRID extends Service {
 ## 接口说明
 - 支持通过 &#x60;clientToken&#x60; 保证请求幂等性。
 - 创建时需提供制品、鉴权方式、网络等核心配置信息。
+- 镜像制品的 &#x60;imageUrl&#x60; 必填；可选的 &#x60;command&#x60;、&#x60;args&#x60; 分别覆盖镜像的 ENTRYPOINT、CMD，&#x60;port&#x60; 声明镜像内服务实际监听的端口（1～65535）。不填写这些可选项时沿用镜像默认启动方式和协议默认端口。
+- 可通过 &#x60;imageVolumes&#x60; 配置最多 1 个只读镜像卷，挂载路径必须位于 &#x60;/mnt&#x60; 的子目录下，且不能与 OSS 或 CFS 挂载点重叠。
+- 支持在创建时指定用户标签和资源组；标签或资源组参数会在创建前进行合法性校验，并在 Runtime 创建成功后绑定到资源。
 - Runtime 状态包括：&#x60;pending&#x60;（已受理，等待资源准备）、&#x60;creating&#x60;（创建中）、&#x60;running&#x60;（可正常调用）、&#x60;updating&#x60;（版本或配置更新中）、&#x60;failed&#x60;（处理失败）、&#x60;deleted&#x60;（已删除，不可继续使用）。
 - Runtime Version 状态包括：&#x60;pending&#x60;（已受理，等待资源准备）、&#x60;creating&#x60;（创建中）、&#x60;running&#x60;（可正常使用）、&#x60;failed&#x60;（处理失败）、&#x60;deleted&#x60;（已删除）。
 - 本接口为异步接口，请求受理成功后会返回 &#x60;requestId&#x60;、&#x60;runtimeId&#x60; 和初始 &#x60;runtimeVersion&#x60;。创建初期，Runtime 与首个 Runtime Version 通常先处于 &#x60;pending&#x60;，随后进入 &#x60;creating&#x60;，最终进入 &#x60;running&#x60; 或 &#x60;failed&#x60;。
@@ -1918,17 +2542,22 @@ class AGENTGRID extends Service {
 
       * @param {Object} opts - parameters
       * @param {string} opts.name - Runtime 名称。长度为 1~32 个字符，只允许中文、数字、大小写字母、英文下划线（\_）、连字符（-）及点（.）。
-      * @param {artifactConfiguration} opts.artifactConfiguration - Runtime 制品配置，当前支持通过镜像导入
+      * @param {artifactConfiguration} opts.artifactConfiguration - Runtime 制品配置，当前支持通过镜像导入；创建时必须提供 &#x60;image.imageUrl&#x60;，&#x60;image.command&#x60;、&#x60;image.args&#x60;、&#x60;image.port&#x60; 可选。
       * @param {integer} [opts.warmSession] - Runtime 预热 Session 数量，进行预热后，将会提前生成对应数量的 Session 实例，可以大幅减少会话初次启动时间。取值范围1～10，默认值为 1，且应小于等于 &#x60;maxSession&#x60;。  optional
       * @param {integer} [opts.maxSession] - Runtime 可承载的最大 Session 数量，取值范围1～10，默认值为 10。  optional
+      * @param {resourceConfiguration} [opts.resourceConfiguration] - Runtime 资源配置；不指定时使用 1 vCPU、2 GiB 内存。  optional
       * @param {string} [opts.description] - Runtime 描述信息。  optional
       * @param {authorizerConfiguration} opts.authorizerConfiguration - Runtime 鉴权配置。
       * @param {lifecycleConfiguration} [opts.lifecycleConfiguration] - Runtime 生命周期配置。  optional
+      * @param {logConfiguration} [opts.logConfiguration] - Runtime 云日志投递配置。不传或 enabled&#x3D;false 时不开启日志投递。  optional
       * @param {networkConfiguration} opts.networkConfiguration - Runtime 网络配置。
       * @param {string} [opts.roleName] - 绑定 IAM 服务角色名。  optional
       * @param {array} [opts.envs] - Runtime 环境变量配置，最多 50 组。  optional
-      * @param {filesystemConfiguration} [opts.filesystemConfiguration] - Runtime 文件系统配置，最多支持配置 5 个文件系统。  optional
-      * @param {string} [opts.protocol] - Runtime 支持的协议类型。当前支持http、mcp、a2a。  optional
+      * @param {fileSystemConfiguration} [opts.fileSystemConfiguration] - Runtime 文件系统配置，OSS 和 CFS 访问点合计最多 5 个。cfsAccessPoints[].path 指定要挂载的已有 CFS 子目录，省略或传 / 时挂载整个文件系统。  optional
+      * @param {array} [opts.imageVolumes] - Runtime 只读镜像卷配置，最多 1 个，数组元素不能为 null。不传、传 null 或空数组表示不配置镜像卷。  optional
+      * @param {array} [opts.tags] - Runtime 用户标签配置。  optional
+      * @param {string} [opts.resourceGroupId] - Runtime 所属资源组 ID；不指定时使用默认资源组。  optional
+      * @param {string} [opts.protocol] - Runtime 支持的协议类型。当前支持 http、mcp、a2a；创建后不可修改。  optional
       * @param {string} [opts.clientToken] - 用于保证请求幂等性。  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
@@ -1997,6 +2626,12 @@ class AGENTGRID extends Service {
     if (opts.maxSession !== undefined && opts.maxSession !== null) {
       postBody['maxSession'] = opts.maxSession
     }
+    if (
+      opts.resourceConfiguration !== undefined &&
+      opts.resourceConfiguration !== null
+    ) {
+      postBody['resourceConfiguration'] = opts.resourceConfiguration
+    }
     if (opts.description !== undefined && opts.description !== null) {
       postBody['description'] = opts.description
     }
@@ -2012,6 +2647,9 @@ class AGENTGRID extends Service {
     ) {
       postBody['lifecycleConfiguration'] = opts.lifecycleConfiguration
     }
+    if (opts.logConfiguration !== undefined && opts.logConfiguration !== null) {
+      postBody['logConfiguration'] = opts.logConfiguration
+    }
     if (
       opts.networkConfiguration !== undefined &&
       opts.networkConfiguration !== null
@@ -2025,10 +2663,19 @@ class AGENTGRID extends Service {
       postBody['envs'] = opts.envs
     }
     if (
-      opts.filesystemConfiguration !== undefined &&
-      opts.filesystemConfiguration !== null
+      opts.fileSystemConfiguration !== undefined &&
+      opts.fileSystemConfiguration !== null
     ) {
-      postBody['filesystemConfiguration'] = opts.filesystemConfiguration
+      postBody['fileSystemConfiguration'] = opts.fileSystemConfiguration
+    }
+    if (opts.imageVolumes !== undefined && opts.imageVolumes !== null) {
+      postBody['imageVolumes'] = opts.imageVolumes
+    }
+    if (opts.tags !== undefined && opts.tags !== null) {
+      postBody['tags'] = opts.tags
+    }
+    if (opts.resourceGroupId !== undefined && opts.resourceGroupId !== null) {
+      postBody['resourceGroupId'] = opts.resourceGroupId
     }
     if (opts.protocol !== undefined && opts.protocol !== null) {
       postBody['protocol'] = opts.protocol
@@ -2044,7 +2691,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -2122,6 +2769,8 @@ class AGENTGRID extends Service {
 ## 接口说明
 - 不传 &#x60;version&#x60; 时，返回 Runtime 当前生效版本的信息。
 - 返回结果中的顶层 &#x60;state&#x60; 表示 Runtime 当前整体状态；&#x60;versionView.state&#x60; 表示指定版本或当前生效版本的状态。
+- 返回结果包含 Runtime 的用户标签、资源组 ID 和本次查询版本的资源配置。
+- 挂载 CFS 子目录时，&#x60;versionView.fileSystem.cfsAccessPoints[].path&#x60; 返回该版本的卷内目录。挂载卷根时省略该字段。
 
       * @param {Object} opts - parameters
       * @param {string} opts.runtimeId - Runtime ID
@@ -2164,7 +2813,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -2241,6 +2890,7 @@ class AGENTGRID extends Service {
 
 ## 接口说明
 - 仅当 Runtime 当前状态为 &#x60;running&#x60; 或 &#x60;failed&#x60; 时允许删除。
+- 本接口为异步接口，返回 200 表示删除请求已受理，不表示底层资源已经删除完成。
 - 删除后数据不可恢复，请谨慎操作。
 - 删除完成后，Runtime 最终状态为 &#x60;deleted&#x60;；&#x60;deleted&#x60; 状态的 Runtime 不可恢复。
 
@@ -2280,7 +2930,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -2357,18 +3007,23 @@ class AGENTGRID extends Service {
 
 ## 接口说明
 - 该操作用于更新 Runtime 的配置信息。
+- 更新镜像配置时，可仅传 &#x60;image.command&#x60;、&#x60;image.args&#x60; 或 &#x60;image.port&#x60;，无需重复传 &#x60;image.imageUrl&#x60;；未传的字段沿用当前生效版本。&#x60;command&#x60; 或 &#x60;args&#x60; 传空数组可恢复镜像默认配置。
+- &#x60;imageVolumes&#x60; 不传或传 null 时继承当前生效版本，传空数组 &#x60;[]&#x60; 时清空新版本的镜像卷，传非空数组时整体替换，最多 1 个。镜像卷挂载路径会与更新后或继承的文件系统配置一起校验，不能与 OSS 或 CFS 挂载点重叠。
+- &#x60;image.port&#x60; 的配置形态在更新时不可改变：当前生效版本已有自定义端口时，可将其修改为另一个 1～65535 的端口，不能传 0 删除；当前生效版本没有自定义端口时，不能在更新中新增自定义端口。不传 &#x60;port&#x60; 则沿用原配置。
+- Runtime 协议在创建后不可修改；更新时沿用创建 Runtime 时指定的协议。
 - Runtime 在处理更新请求期间，其状态通常会变为 &#x60;updating&#x60;；本次新生成的 Runtime Version 状态通常会依次经历 &#x60;pending&#x60;、&#x60;creating&#x60;，最终进入 &#x60;running&#x60; 或 &#x60;failed&#x60;。
-- 本接口响应仅返回 &#x60;requestId&#x60;，不会直接返回新版本号。请求受理后，建议调用“查询 Runtime 版本列表”确认最新版本号及其状态。
+- 本接口返回 &#x60;requestId&#x60;、&#x60;runtimeId&#x60; 和新生成的 &#x60;runtimeVersion&#x60;；请求受理后，建议调用“查询 Runtime 版本列表”确认新版本的状态。
 - 新版本创建成功后不会自动成为生效版本；如需切换，请继续调用“选择 Runtime 模版版本”接口。
 
       * @param {Object} opts - parameters
       * @param {string} opts.runtimeId - Runtime ID
       * @param {string} [opts.description] - Runtime 新版本的描述信息。  optional
       * @param {authorizerConfiguration} [opts.authorizerConfiguration] - Runtime 鉴权配置。  optional
-      * @param {artifactConfiguration} [opts.artifactConfiguration] - Runtime 制品配置，支持更换镜像  optional
+      * @param {artifactConfiguration} [opts.artifactConfiguration] - Runtime 制品配置；可以只更新镜像地址、启动入口、启动参数或服务端口，其余镜像字段沿用当前版本。  optional
       * @param {networkConfiguration} [opts.networkConfiguration] - Runtime 网络配置。  optional
       * @param {integer} [opts.warmSession] - Runtime 预热 Session 数量，进行预热后，将会提前生成对应数量的 Session 实例，可以大幅减少会话初次启动时间。取值范围1～10，默认值为 1，且应小于等于 &#x60;maxSession&#x60;。  optional
       * @param {integer} [opts.maxSession] - Runtime 可承载的最大 Session 数量，取值范围1～10，默认值为 10。  optional
+      * @param {resourceConfiguration} [opts.resourceConfiguration] - Runtime 新版本的资源配置；不指定时沿用当前版本规格，已有 Session 不受影响。  optional
       * @param {string} [opts.roleName] - runtime 绑定的实例角色  optional
       * @param {array} [opts.envs] - Runtime 环境变量配置，以 &#x60;key-value&#x60; 键值对形式指定，单次请求最多支持 50 组。
 
@@ -2379,9 +3034,12 @@ class AGENTGRID extends Service {
 本次调用后，环境变量不能超过50组
 &#x60;key&#x60; 长度上限为 256 个字符。
   optional
-      * @param {filesystemConfiguration} [opts.filesystemConfiguration] - Runtime 文件系统配置。不传该参数时，保留当前生效版本中的文件系统配置；传入该参数时，将用本次配置替换新版本中的文件系统配置，最多支持配置 5 个文件系统。  optional
-      * @param {string} [opts.protocol] - Runtime 支持的协议类型，当前支持http、mcp、a2a。  optional
-      * @param {lifecycleConfiguration} [opts.lifecycleConfiguration] - Runtime 生命周期配置。  optional
+      * @param {fileSystemConfiguration} [opts.fileSystemConfiguration] - 省略 fileSystemConfiguration 时，新版本继承当前生效版本的文件系统配置，包括 CFS 子目录。
+传入时整体替换文件系统配置，OSS 和 CFS 访问点合计最多 5 个。对本次传入的每个 CFS 访问点，path 指定已有的卷内目录，省略、传空字符串或传 / 时挂载卷根。
+  optional
+      * @param {array} [opts.imageVolumes] - Runtime 只读镜像卷配置，最多 1 个，数组元素不能为 null。不传或传 null 时继承当前生效版本；传空数组 [] 时清空新版本的镜像卷；传非空数组时整体替换。  optional
+      * @param {lifecycleConfiguration} [opts.lifecycleConfiguration] - Runtime 生命周期配置。不传时继承当前生效版本的配置。  optional
+      * @param {logConfiguration} [opts.logConfiguration] - Runtime 云日志投递配置。不传时继承当前生效版本的配置；传入 enabled&#x3D;false 时关闭；传入 enabled&#x3D;true 时完整覆盖。  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -2437,6 +3095,12 @@ class AGENTGRID extends Service {
     if (opts.maxSession !== undefined && opts.maxSession !== null) {
       postBody['maxSession'] = opts.maxSession
     }
+    if (
+      opts.resourceConfiguration !== undefined &&
+      opts.resourceConfiguration !== null
+    ) {
+      postBody['resourceConfiguration'] = opts.resourceConfiguration
+    }
     if (opts.roleName !== undefined && opts.roleName !== null) {
       postBody['roleName'] = opts.roleName
     }
@@ -2444,19 +3108,22 @@ class AGENTGRID extends Service {
       postBody['envs'] = opts.envs
     }
     if (
-      opts.filesystemConfiguration !== undefined &&
-      opts.filesystemConfiguration !== null
+      opts.fileSystemConfiguration !== undefined &&
+      opts.fileSystemConfiguration !== null
     ) {
-      postBody['filesystemConfiguration'] = opts.filesystemConfiguration
+      postBody['fileSystemConfiguration'] = opts.fileSystemConfiguration
     }
-    if (opts.protocol !== undefined && opts.protocol !== null) {
-      postBody['protocol'] = opts.protocol
+    if (opts.imageVolumes !== undefined && opts.imageVolumes !== null) {
+      postBody['imageVolumes'] = opts.imageVolumes
     }
     if (
       opts.lifecycleConfiguration !== undefined &&
       opts.lifecycleConfiguration !== null
     ) {
       postBody['lifecycleConfiguration'] = opts.lifecycleConfiguration
+    }
+    if (opts.logConfiguration !== undefined && opts.logConfiguration !== null) {
+      postBody['logConfiguration'] = opts.logConfiguration
     }
 
     let queryParams = {}
@@ -2467,7 +3134,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -2586,7 +3253,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -2709,7 +3376,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -2786,6 +3453,8 @@ class AGENTGRID extends Service {
 
 ## 接口说明
 - 每个版本的 &#x60;state&#x60; 可选值为：&#x60;pending&#x60;、&#x60;creating&#x60;、&#x60;running&#x60;、&#x60;failed&#x60;、&#x60;deleted&#x60;。
+- 每个版本分别返回其资源配置；未记录规格时不返回 &#x60;resource&#x60;。
+- 每项版本视图的 &#x60;fileSystem.cfsAccessPoints[].path&#x60; 返回该版本挂载的 CFS 子目录。挂载卷根的访问点省略该字段。
 - 建议在创建 Runtime 或更新 Runtime 后，通过本接口确认版本是否已进入 &#x60;running&#x60;。
 
       * @param {Object} opts - parameters
@@ -2827,7 +3496,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -2944,7 +3613,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -2989,6 +3658,277 @@ class AGENTGRID extends Service {
     let request = super.makeRequest(
       '/regions/{regionId}/runtimes/{runtimeId}/sessions',
       'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  分页查询指定 Runtime 版本当前绑定的 Session。
+
+## 接口说明
+- &#x60;total&#x60; 表示该 Runtime 版本下符合条件的全部 Session 数量，统计发生在分页之前，不是本页条数。
+- &#x60;pageNumber&#x60;、&#x60;pageSize&#x60; 表示本次查询使用的分页参数；不传时分别为 1 和 10。
+- 同一个 Session ID 可以出现在不同版本中，应结合 Runtime ID 和版本号定位 Session。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.runtimeId - Runtime ID
+      * @param {string} opts.version - Runtime 版本号
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始，默认值为 1。  optional
+      * @param {integer} [opts.pageSize] - 每页返回的数据条数，取值范围 10～100，默认值为 10。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param string runtimeId  Runtime ID。
+      * @param string version  Runtime 版本号。
+      * @param integer total  该版本下分页前的 Session 总数量。
+      * @param integer pageNumber  本次查询的页码。
+      * @param integer pageSize  本次查询的每页条数。
+      * @param runtimeSessionView sessionInfos
+      */
+
+  describeRuntimeSessionsByVersion (
+    opts,
+    regionId = this.config.regionId,
+    callback
+  ) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeRuntimeSessionsByVersion"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.runtimeId === undefined || opts.runtimeId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.runtimeId' when calling describeRuntimeSessionsByVersion"
+      )
+    }
+    if (opts.version === undefined || opts.version === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.version' when calling describeRuntimeSessionsByVersion"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      runtimeId: opts.runtimeId,
+      version: opts.version
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeRuntimeSessionsByVersion with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/runtimes/{runtimeId}/versions/{version}/sessions',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  删除指定 Runtime 版本下的 Session，并释放其 Sandbox。
+
+## 接口说明
+- 通过 Runtime ID、版本号和 Session ID 定位目标 Session。
+- 删除完成后，该 Session 不再出现在该版本的 Session 列表中；如需继续使用，应创建新的 Session。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.runtimeId - Runtime ID
+      * @param {string} opts.version - Runtime 版本号
+      * @param {string} opts.sessionId - Session ID
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  deleteRuntimeSession (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  deleteRuntimeSession"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.runtimeId === undefined || opts.runtimeId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.runtimeId' when calling deleteRuntimeSession"
+      )
+    }
+    if (opts.version === undefined || opts.version === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.version' when calling deleteRuntimeSession"
+      )
+    }
+    if (opts.sessionId === undefined || opts.sessionId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.sessionId' when calling deleteRuntimeSession"
+      )
+    }
+
+    let postBody = {}
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      runtimeId: opts.runtimeId,
+      version: opts.version,
+      sessionId: opts.sessionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call deleteRuntimeSession with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/runtimes/{runtimeId}/versions/{version}/sessions/{sessionId}:delete',
+      'POST',
       pathParams,
       queryParams,
       headerParams,
@@ -3066,7 +4006,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -3139,10 +4079,3634 @@ class AGENTGRID extends Service {
   }
 
   /**
+      *  分页列出当前账户和地域下有权访问的 Sandbox；终止清理完成后不再返回。
+
+## 接口说明
+- 支持按状态、模板和 metadata 筛选。多个状态取并集，多个 metadata 条件须同时满足；列表不包含连接凭据。
+- 默认按创建时间 createTime 倒序返回，可通过 order&#x3D;asc 改为正序；创建时间相同时按内部唯一主键作稳定排序。
+- startedAfter 按启动时间 startTime 筛选，只返回启动时间大于等于指定时间的实例，并隐式排除启动时间为空的记录；未提供该条件时不按是否已启动排除实例。
+- 筛选和排序均在分页前执行。页码分页不提供跨请求快照，新增、清理或状态变化可能改变后续页面内容。
+
+      * @param {Object} opts - parameters
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页条数，取值 10～100。  optional
+      * @param {string} [opts.order] - 按创建时间 createTime 排序。desc 为倒序，较新的实例在前；asc 为正序，较早的实例在前。默认 desc。  optional
+      * @param {string} [opts.startedAfter] - 启动时间筛选下界，返回 startTime 大于等于该时间的实例；未启动、startTime 为空的记录隐式排除。使用带时区的 RFC3339 格式，例如 2026-12-03T00:00:00Z。筛选依据为启动时间，order 排序依据仍为创建时间。  optional
+      * @param {string} [opts.templateId] - 按创建时选用的模板 ID 筛选；直接指定镜像创建的 Sandbox 不匹配此条件。  optional
+      * @param {string} [opts.states] - 按状态筛选：pending 等待创建、creating 启动及就绪检查中、running 首次就绪后可使用、updating 网络变更等待 Manager 保存目标配置、error 原实例异常可恢复、deleting 终止清理中、failed 创建失败或不可恢复的运行故障。例如 states&#x3D;running；多个状态取并集。  optional
+      * @param {sandboxMetadata} [opts.metadata] - 按创建时设置的元数据精确筛选，例如 scene&#x3D;testing；提供多个条件时需全部匹配。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param integer total  分页前符合条件的记录总数。
+      * @param sandboxView sandboxes
+      */
+
+  describeSandboxes (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeSandboxes"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+    if (opts.order !== undefined && opts.order !== null) {
+      queryParams['order'] = opts.order
+    }
+    if (opts.startedAfter !== undefined && opts.startedAfter !== null) {
+      queryParams['startedAfter'] = opts.startedAfter
+    }
+    if (opts.templateId !== undefined && opts.templateId !== null) {
+      queryParams['templateId'] = opts.templateId
+    }
+    Object.assign(queryParams, super.buildArrayParam(opts.states, 'states'))
+    Object.assign(queryParams, super.buildArrayParam(opts.metadata, 'metadata'))
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeSandboxes with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/sandboxes',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  在当前地域创建 Sandbox。创建请求受理后返回 sandboxId；E2B 类型还返回 envdVersion、envdAccessToken、domain 等连接信息，这三个字段仅 E2B 类型返回。接口异步受理，返回连接信息不表示 Sandbox 已可使用；请通过 DescribeSandbox 查询状态。
+普通和 E2B 类型均可使用模板。省略 templateId 和 imageConfiguration 时，自动使用当前地域已发布的公共基础模板 base。要选择其他模板或使用自有镜像，可指定 templateId 或 imageConfiguration，两者互斥。
+使用模板时选择当前可用的默认 Build。没有自有镜像时，可调用 DescribeTemplates 按 visibility&#x3D;public 查询公共模板，再传入结果中的 templateId 或 alias。创建的 Sandbox 归属调用方 Team，返回的 templateId 为实际模板 ID。模板后续更新或下架不影响已创建的 Sandbox。
+普通 Sandbox 以主业务端口 TCP 检查成功作为首次就绪条件：直接指定镜像时须填写 imageConfiguration.port；使用模板时须能从模板预设确定主业务端口，无法确定端口时不接受创建。E2B 类型以 envd 初始化和就绪检查通过作为首次就绪条件，不要求业务服务已经启动。
+受理后可调用 DescribeSandbox 查询状态。pending 表示等待创建，creating 表示正在准备、启动或检查，running 表示已完成初始化并首次通过对应类型的就绪检查，updating 表示网络变更等待 Manager 保存目标配置，error 表示原实例异常可恢复，deleting 表示终止清理中，failed 表示创建失败、就绪超时或不可恢复的运行故障。仅 state&#x3D;running 时才开始使用。E2B 兼容 Sandbox 的业务服务可通过其命令能力启动，也可由模板预先启动。
+timeout 从 Manager 受理创建时开始计算；到期后实例终止。
+
+      * @param {Object} opts - parameters
+      * @param {string} [opts.templateId] - 私有或公共模板的 ID，例如 tpl-abc123，也可传入已发布公共模板的别名，例如 base。与 imageConfiguration 同时省略时使用公共基础模板。普通 Sandbox 要求所选模板已配置主业务端口。  optional
+      * @param {string} [opts.description] - Sandbox 的用途说明，最多 256 个字符，例如“客服助手测试环境”。省略时不设置；创建后暂不支持修改。  optional
+      * @param {sandboxImageConfiguration} [opts.imageConfiguration] - 直接使用业务镜像创建 Sandbox。例如指定镜像 registry.example.com/team/web:v1、主业务端口 8000；不能与 templateId 同时提供。  optional
+      * @param {integer} [opts.timeout] - Manager 受理创建后可存活的最长时间，单位秒，默认 300 秒。例如 timeout&#x3D;600 表示最多运行 10 分钟；超出允许范围时请求会被拒绝。  optional
+      * @param {number} [opts.cpu] - Sandbox 使用的 CPU 核数，单位 vCPU，例如 cpu&#x3D;2。cpu 与 memory 同时设置。使用模板且均省略时采用所选默认 Build 的规格，直接指定镜像且均省略时采用平台默认规格。  optional
+      * @param {number} [opts.memory] - Sandbox 使用的内存，单位 GiB，例如 memory&#x3D;4 表示 4 GiB。须与 cpu 同时设置，并符合支持的规格配比。  optional
+      * @param {array} [opts.metadata] - 用于查询和筛选 Sandbox 的键值信息，例如 scene&#x3D;testing。同一个 key 不能重复；不会作为环境变量注入镜像。  optional
+      * @param {array} [opts.envs] - 环境变量，最多 50 组，例如 APP_ENV&#x3D;testing。普通 Sandbox 注入镜像启动环境；E2B 兼容 Sandbox 供后续通过命令能力启动的进程使用。  optional
+      * @param {string} [opts.roleName] - 授权 Sandbox 内的程序访问京东云资源的 IAM 角色名，例如读取 OSS 对象所需的角色。具体权限由该角色的策略决定。  optional
+      * @param {sandboxNetworkConfiguration} [opts.networkConfiguration] - Sandbox 的出站网络配置。例如 allowInternetAccess&#x3D;false 可限制主动访问公网；省略时采用默认网络设置。  optional
+      * @param {array} [opts.imageVolumes] - 将其他镜像中的文件只读挂载到 Sandbox，最多 3 个。例如把模型文件镜像挂载到 /mnt/models；每项都需填写 imageUri 和 mountPath，挂载目录不能与其他镜像卷重叠。  optional
+      * @param {logConfiguration} [opts.logConfiguration] - 将 Sandbox 的标准输出或指定日志文件投递到云日志。例如可开启标准输出采集，并指定日志集与日志主题；省略时不启用云日志投递。  optional
+      * @param {string} [opts.clientToken] - 创建请求的幂等标识，最长 255 个字符。例如网络超时后使用相同 clientToken 和相同参数重试，可获得首次创建的 sandboxId，避免重复创建。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param sandboxCreateResult sandboxCreateResult
+      */
+
+  createSandbox (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  createSandbox"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = {}
+    if (opts.templateId !== undefined && opts.templateId !== null) {
+      postBody['templateId'] = opts.templateId
+    }
+    if (opts.description !== undefined && opts.description !== null) {
+      postBody['description'] = opts.description
+    }
+    if (
+      opts.imageConfiguration !== undefined &&
+      opts.imageConfiguration !== null
+    ) {
+      postBody['imageConfiguration'] = opts.imageConfiguration
+    }
+    if (opts.timeout !== undefined && opts.timeout !== null) {
+      postBody['timeout'] = opts.timeout
+    }
+    if (opts.cpu !== undefined && opts.cpu !== null) {
+      postBody['cpu'] = opts.cpu
+    }
+    if (opts.memory !== undefined && opts.memory !== null) {
+      postBody['memory'] = opts.memory
+    }
+    if (opts.metadata !== undefined && opts.metadata !== null) {
+      postBody['metadata'] = opts.metadata
+    }
+    if (opts.envs !== undefined && opts.envs !== null) {
+      postBody['envs'] = opts.envs
+    }
+    if (opts.roleName !== undefined && opts.roleName !== null) {
+      postBody['roleName'] = opts.roleName
+    }
+    if (
+      opts.networkConfiguration !== undefined &&
+      opts.networkConfiguration !== null
+    ) {
+      postBody['networkConfiguration'] = opts.networkConfiguration
+    }
+    if (opts.imageVolumes !== undefined && opts.imageVolumes !== null) {
+      postBody['imageVolumes'] = opts.imageVolumes
+    }
+    if (opts.logConfiguration !== undefined && opts.logConfiguration !== null) {
+      postBody['logConfiguration'] = opts.logConfiguration
+    }
+    if (opts.clientToken !== undefined && opts.clientToken !== null) {
+      postBody['clientToken'] = opts.clientToken
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call createSandbox with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/sandboxes',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询指定 Sandbox 的生命周期状态、当前配置和访问地址。pending 为等待创建，creating 为启动及就绪检查中，running 为完成初始化并首次通过就绪检查，deleting 为终止清理中，failed 为创建失败、就绪超时或不可恢复的运行故障。envdVersion、envdAccessToken、domain 仅 E2B 类型返回；trafficAccessToken 可由普通及 E2B 类型返回。请妥善保管令牌，列表查询不返回连接凭据。
+      * @param {Object} opts - parameters
+      * @param {string} opts.sandboxId - Sandbox ID。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param sandboxDetailView sandboxDetailView
+      */
+
+  describeSandbox (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeSandbox"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.sandboxId === undefined || opts.sandboxId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.sandboxId' when calling describeSandbox"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      sandboxId: opts.sandboxId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeSandbox with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/sandboxes/{sandboxId}',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  删除指定 Sandbox。请求受理后可能仍需短暂时间完成清理；删除不影响所用模板或 Build。
+删除后的 Sandbox 不能重新连接或启动。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.sandboxId - Sandbox ID。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  deleteSandbox (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  deleteSandbox"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.sandboxId === undefined || opts.sandboxId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.sandboxId' when calling deleteSandbox"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      sandboxId: opts.sandboxId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call deleteSandbox with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/sandboxes/{sandboxId}',
+      'DELETE',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  修改运行中 Sandbox 主动访问外部网络的规则，不更换 Sandbox，也不重启镜像中的服务。
+只修改本次提供的字段，其他出站设置保持不变。例如只提交 allowOut&#x3D;[&quot;203.0.113.10&quot;]，会更新允许列表而保留原有的公网开关。
+allowOut 传空数组 [] 可清空允许列表；至少提供一个字段。成功后可通过 DescribeSandbox 查看更新后的配置。
+受理后实例进入 updating；Manager 返回与本次目标一致的配置后恢复 running。第一期确认配置已保存即视为更新完成，不等待 NetworkPolicy 或 CNI 数据面实际生效。
+规则变更可能需要短暂时间生效；已建立的网络连接不保证立即断开。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.sandboxId - Sandbox ID。
+      * @param {sandboxNetworkUpdateConfiguration} opts.networkConfiguration - 要修改的出站设置。例如只提交 allowInternetAccess&#x3D;false 可禁止主动访问公网，同时保留已有的允许列表。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  updateSandboxNetwork (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  updateSandboxNetwork"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.sandboxId === undefined || opts.sandboxId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.sandboxId' when calling updateSandboxNetwork"
+      )
+    }
+    if (
+      opts.networkConfiguration === undefined ||
+      opts.networkConfiguration === null
+    ) {
+      throw new Error(
+        "Missing the required parameter 'opts.networkConfiguration' when calling updateSandboxNetwork"
+      )
+    }
+
+    let postBody = {}
+    if (
+      opts.networkConfiguration !== undefined &&
+      opts.networkConfiguration !== null
+    ) {
+      postBody['networkConfiguration'] = opts.networkConfiguration
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      sandboxId: opts.sandboxId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call updateSandboxNetwork with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/sandboxes/{sandboxId}:updateNetwork',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  设置运行中 Sandbox 的剩余存活时间，可以延长或缩短。例如 timeout&#x3D;600 表示从本次调用起再运行 10 分钟。
+更新后仍是同一个 Sandbox；新的到期时间可在查询结果中查看。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.sandboxId - Sandbox ID。
+      * @param {integer} opts.timeout - 从本次调用起继续存活的秒数，例如 600 表示再运行 10 分钟；超出允许范围时请求会被拒绝。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param string endAt  更新后的到期时间，采用 RFC 3339 格式。
+      */
+
+  setSandboxTimeout (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  setSandboxTimeout"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.sandboxId === undefined || opts.sandboxId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.sandboxId' when calling setSandboxTimeout"
+      )
+    }
+    if (opts.timeout === undefined || opts.timeout === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.timeout' when calling setSandboxTimeout"
+      )
+    }
+
+    let postBody = {}
+    if (opts.timeout !== undefined && opts.timeout !== null) {
+      postBody['timeout'] = opts.timeout
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      sandboxId: opts.sandboxId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call setSandboxTimeout with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/sandboxes/{sandboxId}:setTimeout',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  当前版本尚未接入日志采集与查询，完成身份校验后返回 501 NOT_IMPLEMENTED，不调用下游或以空列表表示成功。以下参数及成功响应保留为后续接入契约。
+查询指定 Sandbox 已采集并保存的日志，返回 JSON 列表；不是持续订阅日志的接口。
+返回业务容器标准输出和标准错误中已采集的内容。E2B 兼容 Sandbox 包含管理服务 envd 写入标准输出的操作和诊断日志；同一容器标准流中的业务日志也可查询。
+不包含平台编排服务的诊断日志、命令调用单独返回且未写入容器标准流的输出，以及未纳入本接口范围的日志文件。
+支持分页、时间边界、读取方向、最低日志等级和消息内容筛选。已识别的结构化日志保留等级和附加字段；其他日志按 info 返回，附加字段为空对象。日志可能有采集延迟。
+实例尚未就绪时也可查询已保存的日志；实例删除后，在记录保留期内仍可查询。查询不会启动实例或延长其存活时间。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.sandboxId - Sandbox ID。
+      * @param {integer} [opts.cursor] - 查询边界的 Unix 时间戳，单位毫秒。例如 1795658400123。forward 查询不早于该时刻的日志，backward 查询不晚于该时刻的日志；省略时分别从保留记录的最早时刻或本次查询时刻开始。  optional
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页条数，取值 10～100。  optional
+      * @param {string} [opts.direction] - 日志读取方向。forward 按时间从早到晚返回；backward 按时间从晚到早返回。默认 forward。在选定方向下先排序，再按 pageNumber 和 pageSize 分页。  optional
+      * @param {string} [opts.level] - 最低日志等级，顺序为 debug、info、warn、error。例如 level&#x3D;warn 返回 warn 和 error 日志；省略时不按等级筛选。无法识别等级的日志按 info 参与筛选。  optional
+      * @param {string} [opts.search] - 对日志消息 message 进行区分大小写的子串匹配，例如 search&#x3D;ConnectionError；不是正则表达式。省略或传空字符串表示不按内容筛选。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param integer total  本次查询中分页前符合筛选条件的记录总数。
+      * @param sandboxLogView logs
+      */
+
+  describeSandboxLogs (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeSandboxLogs"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.sandboxId === undefined || opts.sandboxId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.sandboxId' when calling describeSandboxLogs"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.cursor !== undefined && opts.cursor !== null) {
+      queryParams['cursor'] = opts.cursor
+    }
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+    if (opts.direction !== undefined && opts.direction !== null) {
+      queryParams['direction'] = opts.direction
+    }
+    if (opts.level !== undefined && opts.level !== null) {
+      queryParams['level'] = opts.level
+    }
+    if (opts.search !== undefined && opts.search !== null) {
+      queryParams['search'] = opts.search
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      sandboxId: opts.sandboxId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeSandboxLogs with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/sandboxes/{sandboxId}/logs',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询指定 Sandbox 在一个时间区间内已保存的 CPU 和内存采样记录，按采样时间升序返回。
+每个元素对应一条有效采样，不按区间内的每一秒补点；采样周期与当前监控配置一致，不保证每 5 秒一条。
+仅统计业务容器；不计入已退出的初始化容器或平台辅助容器。memoryUsed 按业务容器内存工作集统计；memoryMax 为该容器配置的内存上限，不是历史峰值。
+未采集到记录时返回空数组，不以 0 补齐缺失采样。实例删除后，在记录保留期内仍可查询；查询不会延长其存活时间。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.sandboxId - Sandbox ID。
+      * @param {integer} [opts.fromTime] - 查询时间范围的起始时刻，Unix 时间戳，单位秒。返回采样时间不早于该时刻的记录，包含边界；省略时从该 Sandbox 保留期内的最早采样开始。  optional
+      * @param {integer} [opts.toTime] - 查询时间范围的结束时刻，Unix 时间戳，单位秒。返回采样时间不晚于该时刻的记录，包含边界；省略时截至本次请求时刻，不得早于 fromTime。只返回已经保存的采样。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param sandboxMetricView metrics
+      */
+
+  describeSandboxMetrics (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeSandboxMetrics"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.sandboxId === undefined || opts.sandboxId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.sandboxId' when calling describeSandboxMetrics"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.fromTime !== undefined && opts.fromTime !== null) {
+      queryParams['fromTime'] = opts.fromTime
+    }
+    if (opts.toTime !== undefined && opts.toTime !== null) {
+      queryParams['toTime'] = opts.toTime
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      sandboxId: opts.sandboxId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeSandboxMetrics with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/sandboxes/{sandboxId}/metrics',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  批量读取指定 Sandbox 最近已保存的一条有效 CPU 和内存采样，不返回各实例的历史序列。
+先校验全部目标的访问权限；存在无权访问或无法识别的目标时整个请求失败，不返回部分其他目标的数据。
+按请求顺序返回去重后的 Sandbox；已确认归属但尚无完整 CPU/内存采样时保留 sandboxId，省略 metric，不用 0 补齐。所有目标均无采样时，各项仍仅包含 sandboxId。有采样项携带实际采样时间，不保证各项属于同一时刻。
+
+      * @param {Object} opts - parameters
+      * @param {string} [opts.sandboxIds] - 要查询的 Sandbox ID，1～100 个，以逗号分隔，例如 sandboxIds&#x3D;sb-a,sb-b；重复 ID 去重并保留首次出现的顺序，每个目标均须属于当前地域且有权访问。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param sandboxLatestMetricView metrics
+      */
+
+  describeSandboxesMetrics (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeSandboxesMetrics"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = null
+    let queryParams = {}
+    Object.assign(
+      queryParams,
+      super.buildArrayParam(opts.sandboxIds, 'sandboxIds')
+    )
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeSandboxesMetrics with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/sandboxMetrics',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  分页查询指定 Sandbox 已保存的生命周期事件，包括首次就绪、实例终止和成功更新到期时间或网络策略。
+本接口查询历史记录，不是实时订阅；不返回用户命令输出、业务日志或 Kubernetes 内部事件。
+实例删除后，在记录保留期内仍可查询；查询不会启动实例或延长其存活时间。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.sandboxId - Sandbox ID。
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页条数，取值 10～100。  optional
+      * @param {boolean} [opts.orderAsc] - 是否按发生时间升序，默认 false，即从新到旧；为 true 时从旧到新。同一时刻的事件再按事件 ID 排序。  optional
+      * @param {string} [opts.types] - 只返回指定类型的事件，多个类型取并集。例如 types&#x3D;sandbox.lifecycle.created；多个类型可重复传入 types 参数。省略时返回当前支持的全部类型。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param integer total  本次查询中分页前符合筛选条件的记录总数。
+      * @param sandboxEventView events
+      */
+
+  describeSandboxEvents (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeSandboxEvents"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.sandboxId === undefined || opts.sandboxId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.sandboxId' when calling describeSandboxEvents"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+    if (opts.orderAsc !== undefined && opts.orderAsc !== null) {
+      queryParams['orderAsc'] = opts.orderAsc
+    }
+    Object.assign(queryParams, super.buildArrayParam(opts.types, 'types'))
+
+    let pathParams = {
+      regionId: regionId,
+      sandboxId: opts.sandboxId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeSandboxEvents with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/sandboxes/{sandboxId}/events',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  分页查询当前账户在当前地域有权访问的 Sandbox 生命周期事件，可包含多个 Team 的实例。
+本接口查询历史记录，不是实时订阅；不返回用户命令输出、业务日志或 Kubernetes 内部事件。
+实例删除后，在记录保留期内仍可查询；查询不会启动实例或延长其存活时间。
+
+      * @param {Object} opts - parameters
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页条数，取值 10～100。  optional
+      * @param {boolean} [opts.orderAsc] - 是否按发生时间升序，默认 false，即从新到旧；为 true 时从旧到新。同一时刻的事件再按事件 ID 排序。  optional
+      * @param {string} [opts.types] - 只返回指定类型的事件，多个类型取并集。例如 types&#x3D;sandbox.lifecycle.created；多个类型可重复传入 types 参数。省略时返回当前支持的全部类型。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param integer total  本次查询中分页前符合筛选条件的记录总数。
+      * @param sandboxEventView events
+      */
+
+  describeSandboxesEvents (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeSandboxesEvents"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+    if (opts.orderAsc !== undefined && opts.orderAsc !== null) {
+      queryParams['orderAsc'] = opts.orderAsc
+    }
+    Object.assign(queryParams, super.buildArrayParam(opts.types, 'types'))
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeSandboxesEvents with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/sandboxEvents',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  分页查询签名账户的 Team，按创建时间降序、teamId 升序排列。
+      * @param {Object} opts - parameters
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页条数，取值 1～100。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param integer total  分页前符合条件的记录总数。
+      * @param teamView teams
+      */
+
+  describeTeams (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeTeams"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeTeams with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/teams',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  在签名账户下创建 Team，同时在请求地域签发首把 API Key。首把密钥的名称由服务端生成，可通过 DescribeApiKey 查询。幂等标识按账户及本操作区分。命中幂等且首把密钥仍有效时，返回原 Team 和密钥的创建结果。
+      * @param {Object} opts - parameters
+      * @param {string} opts.name - 展示名称，支持中文、英文字母、数字、下划线、连字符和点。
+      * @param {string} [opts.description] - 说明，最多 256 个字符。更新时传空字符串可清空。  optional
+      * @param {string} [opts.clientToken] - 可选幂等标识，最长 64 个字符。24 小时内在同一作用域以相同参数重试，返回首次创建结果。  optional
+      * @param {logConfiguration} [opts.logConfiguration] - 新建 Sandbox 的默认云日志配置。省略或 enabled&#x3D;false 时关闭；开启时校验当前调用账号、请求地域及日志集/主题归属。自建 E2B 网关创建 Sandbox 时继承此配置，不接受请求级覆盖。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param string teamId  Team ID，在各地域相同。
+      * @param string apiKeyId  首把密钥的管理 ID，用于查询或停用该密钥。
+      * @param string apiKey  当前地域签发的完整密钥，业务鉴权时通过 X-API-Key 请求头提交。
+      */
+
+  createTeam (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  createTeam"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.name === undefined || opts.name === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.name' when calling createTeam"
+      )
+    }
+
+    let postBody = {}
+    if (opts.name !== undefined && opts.name !== null) {
+      postBody['name'] = opts.name
+    }
+    if (opts.description !== undefined && opts.description !== null) {
+      postBody['description'] = opts.description
+    }
+    if (opts.clientToken !== undefined && opts.clientToken !== null) {
+      postBody['clientToken'] = opts.clientToken
+    }
+    if (opts.logConfiguration !== undefined && opts.logConfiguration !== null) {
+      postBody['logConfiguration'] = opts.logConfiguration
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call createTeam with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/teams',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询指定 Team 的基本信息。
+      * @param {Object} opts - parameters
+      * @param {string} opts.teamId - 所属 Team ID。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param teamView teamView
+      */
+
+  describeTeam (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeTeam"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.teamId === undefined || opts.teamId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.teamId' when calling describeTeam"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      teamId: opts.teamId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeTeam with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/teams/{teamId}',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  修改名称、说明或新建 Sandbox 的默认日志配置，至少提供一项。省略的字段保持原值；日志对象传入时整份替换，enabled&#x3D;false 关闭。日志变更只影响后续新建 Sandbox，不修改已有实例或已受理订单。
+      * @param {Object} opts - parameters
+      * @param {string} opts.teamId - 所属 Team ID。
+      * @param {string} [opts.name] - 新展示名称，取值规则与创建时相同。  optional
+      * @param {string} [opts.description] - 说明，最多 256 个字符。更新时传空字符串可清空。  optional
+      * @param {logConfiguration} [opts.logConfiguration] - 新建 Sandbox 的默认云日志配置。省略保持原值；传 enabled&#x3D;false 关闭；显式开启须给齐日志集和主题，不与旧配置逐字段合并。变更仅影响新实例，既有实例和订单保留创建快照。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  updateTeam (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  updateTeam"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.teamId === undefined || opts.teamId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.teamId' when calling updateTeam"
+      )
+    }
+
+    let postBody = {}
+    if (opts.name !== undefined && opts.name !== null) {
+      postBody['name'] = opts.name
+    }
+    if (opts.description !== undefined && opts.description !== null) {
+      postBody['description'] = opts.description
+    }
+    if (opts.logConfiguration !== undefined && opts.logConfiguration !== null) {
+      postBody['logConfiguration'] = opts.logConfiguration
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      teamId: opts.teamId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call updateTeam with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/teams/{teamId}',
+      'PATCH',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  删除自己账户的 Team。存在有效私有模板或未终止 Sandbox 时拒绝删除，包括用公共模板创建的 Sandbox；不自动清理模板或 Sandbox。平台公共模板不归属用户 Team，不阻止空 Team 删除。删除成功时，该 Team 各地域的全部 API Key 同时失效。
+      * @param {Object} opts - parameters
+      * @param {string} opts.teamId - 所属 Team ID。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  deleteTeam (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  deleteTeam"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.teamId === undefined || opts.teamId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.teamId' when calling deleteTeam"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      teamId: opts.teamId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call deleteTeam with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/teams/{teamId}',
+      'DELETE',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  分页查询当前签名账户在当前地域的密钥，默认包含已失效记录。每条记录均返回 apiKeyId、teamId 和完整 apiKey。按创建时间降序、apiKeyId 升序排列。同时提供 teamId 和 filters 时，仅返回同时满足两者的记录。
+      * @param {Object} opts - parameters
+      * @param {string} [opts.teamId] - 密钥所属的 Team ID。  optional
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页条数，取值 1～100。  optional
+      * @param {filter} [opts.filters] - 过滤条件。支持的键如下：
+&#x60;teamId&#x60;：按 Team ID 精确匹配，支持多个值。
+&#x60;teamName&#x60;：按 Team 名称模糊匹配，仅支持单个值。
+&#x60;state&#x60;：按密钥状态精确匹配，支持多个值，可选值 &#x60;active&#x60;、&#x60;disabled&#x60;。
+  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param integer total  分页前符合条件的记录总数。
+      * @param apiKeyView apiKeys
+      */
+
+  describeApiKeys (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeApiKeys"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.teamId !== undefined && opts.teamId !== null) {
+      queryParams['teamId'] = opts.teamId
+    }
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+    Object.assign(queryParams, super.buildFilterParam(opts.filters, 'filters'))
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeApiKeys with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/apiKeys',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  在当前地域为指定 Team 签发一把独立的 API Key。省略 teamId 时，签发到当前账户下创建时间最早的可用 Team。同一 Team 可有多把有效 Key。幂等标识按 Team、地域及本操作区分。命中幂等且 Key 仍有效时返回原 apiKeyId 和完整 apiKey。
+      * @param {Object} opts - parameters
+      * @param {string} [opts.teamId] - 密钥所属的 Team ID。  optional
+      * @param {string} [opts.name] - 密钥用途名称。省略时由服务端生成。  optional
+      * @param {string} [opts.clientToken] - 可选幂等标识，最长 64 个字符。24 小时内在同一作用域以相同参数重试，返回首次创建结果。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param string apiKeyId  密钥管理 ID，用于定位并停用该密钥。
+      * @param string apiKey  完整密钥，业务鉴权时通过 X-API-Key 请求头提交。
+      */
+
+  createApiKey (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  createApiKey"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = {}
+    if (opts.teamId !== undefined && opts.teamId !== null) {
+      postBody['teamId'] = opts.teamId
+    }
+    if (opts.name !== undefined && opts.name !== null) {
+      postBody['name'] = opts.name
+    }
+    if (opts.clientToken !== undefined && opts.clientToken !== null) {
+      postBody['clientToken'] = opts.clientToken
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call createApiKey with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/apiKeys',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  按 apiKeyId 查询当前签名账户在当前地域的一把密钥，返回 apiKeyId 和完整 apiKey。已失效的密钥仍可查询。
+      * @param {Object} opts - parameters
+      * @param {string} opts.apiKeyId - 密钥管理 ID。
+      * @param {string} [opts.teamId] - 密钥所属的 Team ID。填写时须与密钥归属一致。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param apiKeyView apiKeyView
+      */
+
+  describeApiKey (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeApiKey"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.apiKeyId === undefined || opts.apiKeyId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.apiKeyId' when calling describeApiKey"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.teamId !== undefined && opts.teamId !== null) {
+      queryParams['teamId'] = opts.teamId
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      apiKeyId: opts.apiKeyId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeApiKey with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/apiKeys/{apiKeyId}',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  修改有效 API Key 的用途名称。已失效的密钥不可修改。
+      * @param {Object} opts - parameters
+      * @param {string} opts.apiKeyId - 密钥管理 ID。
+      * @param {string} [opts.name] - 新的密钥用途名称。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  updateApiKey (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  updateApiKey"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.apiKeyId === undefined || opts.apiKeyId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.apiKeyId' when calling updateApiKey"
+      )
+    }
+
+    let postBody = {}
+    if (opts.name !== undefined && opts.name !== null) {
+      postBody['name'] = opts.name
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      apiKeyId: opts.apiKeyId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call updateApiKey with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/apiKeys/{apiKeyId}',
+      'PATCH',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  删除指定 API Key，使其永久失效。删除后该密钥发起的新鉴权请求返回 401，密钥记录仍可按 disabled 状态查询。重复删除已失效的密钥返回成功，同一 Team 的其他密钥继续有效。
+      * @param {Object} opts - parameters
+      * @param {string} opts.apiKeyId - 密钥管理 ID。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  deleteApiKey (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  deleteApiKey"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.apiKeyId === undefined || opts.apiKeyId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.apiKeyId' when calling deleteApiKey"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      apiKeyId: opts.apiKeyId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call deleteApiKey with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/apiKeys/{apiKeyId}',
+      'DELETE',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  分页查询当前地域的模板，按创建时间降序排列。默认包含调用方有权限的私有模板和平台已发布的公共模板。
+      * @param {Object} opts - parameters
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页条数，取值 1～100。  optional
+      * @param {filter} [opts.filters] - 过滤条件。支持的键如下：
+&#x60;teamId&#x60;：按 Team ID 精确匹配，支持多个值。
+&#x60;templateId&#x60;：按模板 ID 精确匹配，支持多个值。
+&#x60;templateName&#x60;：按模板名称精确匹配（英文字母不区分大小写），仅支持单个值。
+&#x60;visibility&#x60;：按可见性精确匹配，支持 public 和 private，多个值取并集。例如 filters.1.name&#x3D;visibility&amp;filters.1.values.1&#x3D;public 仅返回公共模板。
+  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param integer total  分页前符合条件的记录总数。
+      * @param templateView templates
+      */
+
+  describeTemplates (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeTemplates"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+    Object.assign(queryParams, super.buildFilterParam(opts.filters, 'filters'))
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeTemplates with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/templates',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  在当前地域登记模板，并为本次发布预分配一个处于 waiting 状态的 buildId。指定 teamId 时使用该 Team；仅提供 X-API-Key 时使用密钥所属 Team；两者均省略时，使用当前账户下创建时间最早的可用 Team。
+名称中英文字母不区分大小写。提供 name 时，同一 Team 在同一地域再次登记同名模板，返回原 templateId 和新的 buildId；在其他地域登记同名模板会创建独立模板。省略 name 时创建新的无名模板，不触发同名复用，后续可通过 UpdateTemplate 设置名称。
+cpu 和 memory 成对设置。首次登记时，两者确定模板初始默认规格及首个 Build 的规格，均省略时使用 1 vCPU 和 2 GiB。同名登记时，两者仅指定新 Build 的规格，均省略时采用该模板当前的默认规格。每个 Build 的规格在分配 ID 时固定。同名登记保留已有模板的说明及默认规格，修改模板请调用 UpdateTemplate。
+预分配后可立即通过 DescribeTemplateBuild 或 DescribeTemplateBuilds 查询该 waiting 状态的 Build 记录，并使用返回的 templateId 和 buildId 调用 CreateTemplateBuild 提交成品镜像启动预热。
+clientToken 的作用域为 Team、地域及本操作。24 小时内用相同 clientToken 和参数重试返回原 templateId 和 buildId。同一 clientToken 对应不同参数时返回 409。使用新 clientToken 或省略 clientToken 发起同名登记，返回新的 buildId。
+
+      * @param {Object} opts - parameters
+      * @param {string} [opts.teamId] - 所属 Team ID。使用 X-API-Key 鉴权时若同时填写，须与密钥所属 Team 一致。  optional
+      * @param {string} [opts.name] - 模板名称，支持中文、英文字母、数字、下划线、连字符和点，最长 128 个字符。同一 Team 和地域内英文字母不区分大小写唯一匹配；省略时创建无名模板，不触发同名复用。  optional
+      * @param {string} [opts.description] - 说明，最多 256 个字符。更新时传空字符串可清空。  optional
+      * @param {number} [opts.cpu] - CPU 核数，单位 vCPU。须与 memory 同时提交。首次登记时作为模板及首个 Build 的规格，同名登记时仅用于新 Build，UpdateTemplate 仅修改模板默认值。  optional
+      * @param {number} [opts.memory] - 内存容量，单位 GiB。须与 cpu 同时提交，内存数值须为核数的 2、4 或 8 倍。作用范围与 cpu 相同。  optional
+      * @param {string} [opts.clientToken] - 可选幂等标识，最长 255 个字符。24 小时内在同一作用域以相同参数重试，返回首次创建结果。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param string templateId  模板 ID。
+      * @param string buildId  本次登记预分配的 Build ID（初始状态为 waiting），属于返回的 templateId，调用 CreateTemplateBuild 时填入路径。
+      */
+
+  createTemplate (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  createTemplate"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = {}
+    if (opts.teamId !== undefined && opts.teamId !== null) {
+      postBody['teamId'] = opts.teamId
+    }
+    if (opts.name !== undefined && opts.name !== null) {
+      postBody['name'] = opts.name
+    }
+    if (opts.description !== undefined && opts.description !== null) {
+      postBody['description'] = opts.description
+    }
+    if (opts.cpu !== undefined && opts.cpu !== null) {
+      postBody['cpu'] = opts.cpu
+    }
+    if (opts.memory !== undefined && opts.memory !== null) {
+      postBody['memory'] = opts.memory
+    }
+    if (opts.clientToken !== undefined && opts.clientToken !== null) {
+      postBody['clientToken'] = opts.clientToken
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call createTemplate with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/templates',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询模板基本信息、默认规格及分页后的 Build 记录。私有模板可见等待提交、执行中和已结束的 Build。公共模板可通过 ID 或别名查询，仅展示当前已发布的默认 Build。
+      * @param {Object} opts - parameters
+      * @param {string} opts.templateId - 模板 ID。查询操作也支持公共模板别名。指定 teamId 或使用 X-API-Key 时，还可传入该 Team 的私有模板名称。
+      * @param {string} opts.templateId - 模板 ID。查询操作也支持公共模板别名。指定 teamId 或使用 X-API-Key 时，还可传入该 Team 的私有模板名称。
+      * @param {string} [opts.teamId] - 查询或管理私有模板时可指定其所属 Team，按私有模板名称匹配时须通过此参数或 X-API-Key 确定 Team。查询公共模板时可省略。  optional
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页条数，取值 1～100。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param templateView templateView
+      * @param templateBuildView builds
+      * @param integer buildCount  该模板对调用方可见的 Build 总数，与 templateView.buildCount 一致。
+      */
+
+  describeTemplate (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeTemplate"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling describeTemplate"
+      )
+    }
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling describeTemplate"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.teamId !== undefined && opts.teamId !== null) {
+      queryParams['teamId'] = opts.teamId
+    }
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      templateId: opts.templateId,
+      templateId: opts.templateId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeTemplate with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/templates/{templateId}',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  修改模板名称、说明或默认规格，至少提供一项变更。支持按 templateId 定位；使用 X-API-Key 鉴权或同时传入 teamId 时，也支持按模板精确名称定位。cpu、memory 须同时更新。新默认规格仅供之后登记的 Build 继承，已分配 buildId 的 Build 保留登记时的规格。重命名或为无名模板设置名称时，templateId 及其 Build 归属不变。同一 Team 和地域已有其他模板使用新名称（英文字母不区分大小写）时返回 409。
+      * @param {Object} opts - parameters
+      * @param {string} opts.templateId - 模板 ID。查询操作也支持公共模板别名。指定 teamId 或使用 X-API-Key 时，还可传入该 Team 的私有模板名称。
+      * @param {string} opts.templateId - 模板 ID。查询操作也支持公共模板别名。指定 teamId 或使用 X-API-Key 时，还可传入该 Team 的私有模板名称。
+      * @param {string} [opts.teamId] - 查询或管理私有模板时可指定其所属 Team，按私有模板名称匹配时须通过此参数或 X-API-Key 确定 Team。查询公共模板时可省略。  optional
+      * @param {string} [opts.name] - 新展示名称，取值规则与创建时相同。  optional
+      * @param {string} [opts.description] - 说明，最多 256 个字符。更新时传空字符串可清空。  optional
+      * @param {number} [opts.cpu] - CPU 核数，单位 vCPU。须与 memory 同时提交。首次登记时作为模板及首个 Build 的规格，同名登记时仅用于新 Build，UpdateTemplate 仅修改模板默认值。  optional
+      * @param {number} [opts.memory] - 内存容量，单位 GiB。须与 cpu 同时提交，内存数值须为核数的 2、4 或 8 倍。作用范围与 cpu 相同。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  updateTemplate (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  updateTemplate"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling updateTemplate"
+      )
+    }
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling updateTemplate"
+      )
+    }
+
+    let postBody = {}
+    if (opts.teamId !== undefined && opts.teamId !== null) {
+      postBody['teamId'] = opts.teamId
+    }
+    if (opts.name !== undefined && opts.name !== null) {
+      postBody['name'] = opts.name
+    }
+    if (opts.description !== undefined && opts.description !== null) {
+      postBody['description'] = opts.description
+    }
+    if (opts.cpu !== undefined && opts.cpu !== null) {
+      postBody['cpu'] = opts.cpu
+    }
+    if (opts.memory !== undefined && opts.memory !== null) {
+      postBody['memory'] = opts.memory
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      templateId: opts.templateId,
+      templateId: opts.templateId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call updateTemplate with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/templates/{templateId}',
+      'PATCH',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  删除模板及其全部 Build 记录（含处于 waiting 状态、尚未提交镜像的 buildId）。支持按 templateId 定位；使用 X-API-Key 鉴权或同时传入 teamId 时，也支持按模板精确名称定位。若模板有处于 pending 或 preheating 状态的在途预热任务，本次删除返回冲突。
+      * @param {Object} opts - parameters
+      * @param {string} opts.templateId - 模板 ID。查询操作也支持公共模板别名。指定 teamId 或使用 X-API-Key 时，还可传入该 Team 的私有模板名称。
+      * @param {string} opts.templateId - 模板 ID。查询操作也支持公共模板别名。指定 teamId 或使用 X-API-Key 时，还可传入该 Team 的私有模板名称。
+      * @param {string} [opts.teamId] - 查询或管理私有模板时可指定其所属 Team，按私有模板名称匹配时须通过此参数或 X-API-Key 确定 Team。查询公共模板时可省略。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  deleteTemplate (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  deleteTemplate"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling deleteTemplate"
+      )
+    }
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling deleteTemplate"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.teamId !== undefined && opts.teamId !== null) {
+      queryParams['teamId'] = opts.teamId
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      templateId: opts.templateId,
+      templateId: opts.templateId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call deleteTemplate with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/templates/{templateId}',
+      'DELETE',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  分页查询指定模板的可见 Build，按创建时间降序、buildId 升序排列。私有模板可查全部 Build，公共模板仅可查当前已发布的默认 Build。支持按 states 筛选（多个状态取并集）以及通过 onlyDefault 仅查询当前默认 Build。
+      * @param {Object} opts - parameters
+      * @param {string} opts.templateId - 模板 ID。查询操作也支持公共模板别名。指定 teamId 或使用 X-API-Key 时，还可传入该 Team 的私有模板名称。
+      * @param {string} opts.templateId - 模板 ID。查询操作也支持公共模板别名。指定 teamId 或使用 X-API-Key 时，还可传入该 Team 的私有模板名称。
+      * @param {string} [opts.teamId] - 查询或管理私有模板时可指定其所属 Team，按私有模板名称匹配时须通过此参数或 X-API-Key 确定 Team。查询公共模板时可省略。  optional
+      * @param {boolean} [opts.onlyDefault] - 为 true 时仅返回当前默认 Build（即 isDefault&#x3D;true 的记录）；尚无默认 Build 时返回空数组。省略或为 false 时不做默认过滤。  optional
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页条数，取值 1～100。  optional
+      * @param {string} [opts.states] - 按 Build 状态筛选，例如 states&#x3D;ready；提供多个状态时返回其中任一状态的记录，省略时返回全部状态。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param integer total  分页前符合条件的记录总数。
+      * @param templateBuildView builds
+      */
+
+  describeTemplateBuilds (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeTemplateBuilds"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling describeTemplateBuilds"
+      )
+    }
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling describeTemplateBuilds"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.teamId !== undefined && opts.teamId !== null) {
+      queryParams['teamId'] = opts.teamId
+    }
+    if (opts.onlyDefault !== undefined && opts.onlyDefault !== null) {
+      queryParams['onlyDefault'] = opts.onlyDefault
+    }
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+    Object.assign(queryParams, super.buildArrayParam(opts.states, 'states'))
+
+    let pathParams = {
+      regionId: regionId,
+      templateId: opts.templateId,
+      templateId: opts.templateId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeTemplateBuilds with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/templates/{templateId}/builds',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询指定 Build 的状态、摘要、CPU、内存、是否默认 Build 及时间信息。私有模板可查全部 Build，包括等待提交镜像的 waiting 记录和带有 failureReason 的 failed 记录。公共模板仅可查当前已发布的默认 Build。
+      * @param {Object} opts - parameters
+      * @param {string} opts.templateId - 模板 ID。查询操作也支持公共模板别名。指定 teamId 或使用 X-API-Key 时，还可传入该 Team 的私有模板名称。
+      * @param {string} opts.templateId - 模板 ID。查询操作也支持公共模板别名。指定 teamId 或使用 X-API-Key 时，还可传入该 Team 的私有模板名称。
+      * @param {string} opts.buildId - CreateTemplate 为该模板预分配的 Build ID。
+      * @param {string} [opts.teamId] - 查询或管理私有模板时可指定其所属 Team，按私有模板名称匹配时须通过此参数或 X-API-Key 确定 Team。查询公共模板时可省略。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param templateBuildView build
+      */
+
+  describeTemplateBuild (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeTemplateBuild"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling describeTemplateBuild"
+      )
+    }
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling describeTemplateBuild"
+      )
+    }
+    if (opts.buildId === undefined || opts.buildId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.buildId' when calling describeTemplateBuild"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.teamId !== undefined && opts.teamId !== null) {
+      queryParams['teamId'] = opts.teamId
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      templateId: opts.templateId,
+      templateId: opts.templateId,
+      buildId: opts.buildId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeTemplateBuild with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/templates/{templateId}/builds/{buildId}',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  使用 CreateTemplate 返回的 templateId 和处于 waiting 状态的 buildId 提交已构建并可拉取的镜像，异步开始预热（状态由 waiting 转为 pending）。支持按 templateId 定位；使用 X-API-Key 鉴权或同时传入 teamId 时，也支持按模板精确名称定位。使用同一对 ID 调用 DescribeTemplateBuild 轮询。buildId 未分配给该模板时返回 404。
+每个模板同时最多有一个未完成的预热任务（pending 或 preheating）。对同一 buildId 重复提交相同参数只执行一次（即使已离开 waiting 状态仍幂等返回成功），变更镜像或认证参数返回冲突。clientToken 的幂等作用域为当前模板及本操作。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.templateId - 模板 ID。查询操作也支持公共模板别名。指定 teamId 或使用 X-API-Key 时，还可传入该 Team 的私有模板名称。
+      * @param {string} opts.templateId - 模板 ID。查询操作也支持公共模板别名。指定 teamId 或使用 X-API-Key 时，还可传入该 Team 的私有模板名称。
+      * @param {string} opts.buildId - CreateTemplate 为该模板预分配的 Build ID。
+      * @param {string} [opts.teamId] - 查询或管理私有模板时可指定其所属 Team，按私有模板名称匹配时须通过此参数或 X-API-Key 确定 Team。查询公共模板时可省略。  optional
+      * @param {string} opts.imageUrl - 可拉取的镜像地址，支持带标签（registry/repository:tag）或带摘要（registry/repository@sha256:&lt;64 位小写十六进制&gt;）格式。传标签时预热前将解析为摘要，本次预热和 Build 记录均使用该摘要。
+      * @param {string} [opts.clientToken] - 可选幂等标识，最长 255 个字符。24 小时内在同一作用域以相同参数重试，返回首次创建结果。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  createTemplateBuild (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  createTemplateBuild"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling createTemplateBuild"
+      )
+    }
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling createTemplateBuild"
+      )
+    }
+    if (opts.buildId === undefined || opts.buildId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.buildId' when calling createTemplateBuild"
+      )
+    }
+    if (opts.imageUrl === undefined || opts.imageUrl === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.imageUrl' when calling createTemplateBuild"
+      )
+    }
+
+    let postBody = {}
+    if (opts.teamId !== undefined && opts.teamId !== null) {
+      postBody['teamId'] = opts.teamId
+    }
+    if (opts.imageUrl !== undefined && opts.imageUrl !== null) {
+      postBody['imageUrl'] = opts.imageUrl
+    }
+    if (opts.clientToken !== undefined && opts.clientToken !== null) {
+      postBody['clientToken'] = opts.clientToken
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      templateId: opts.templateId,
+      templateId: opts.templateId,
+      buildId: opts.buildId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call createTemplateBuild with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/templates/{templateId}/builds/{buildId}',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
       *  查询 Code Interpreter 列表。
 
 ## 接口说明
 - 支持按 Code Interpreter ID 批量查询。
+- 支持按用户标签和资源组 ID 过滤，返回结果包含标签、资源组 ID 和资源配置。
 
       * @param {Object} opts - parameters
       * @param {integer} [opts.pageSize] - 每页返回的数据条数。取值范围 10～100，默认值为 10。  optional
@@ -3151,6 +7715,8 @@ class AGENTGRID extends Service {
 - codeInterpreterId：按 Code Interpreter ID 精确匹配，支持多个值。
 - name：按 Code Interpreter 名称模糊匹配，仅支持单个值。
   optional
+      * @param {tagFilter} [opts.tags] - 按 Code Interpreter 用户标签过滤。  optional
+      * @param {string} [opts.resourceGroupIds] - 按 Code Interpreter 所属资源组 ID 过滤。  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -3181,13 +7747,18 @@ class AGENTGRID extends Service {
       queryParams['pageNumber'] = opts.pageNumber
     }
     Object.assign(queryParams, super.buildFilterParam(opts.filters, 'filters'))
+    Object.assign(queryParams, super.buildTagFilterParam(opts.tags, 'tags'))
+    Object.assign(
+      queryParams,
+      super.buildArrayParam(opts.resourceGroupIds, 'resourceGroupIds')
+    )
 
     let pathParams = {
       regionId: regionId
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -3264,6 +7835,7 @@ class AGENTGRID extends Service {
 
 ## 接口说明
 - 支持通过 &#x60;clientToken&#x60; 保证请求幂等性。
+- 支持在创建时指定用户标签和资源组，创建成功后自动上报资源中心。
 - 创建成功后由服务端自动生成 &#x60;apiKey&#x60;。
 - Code Interpreter 状态包括：&#x60;pending&#x60;（已受理，等待资源准备）、&#x60;ready&#x60;（可创建 Session）、&#x60;failed&#x60;（处理失败）、&#x60;deleting&#x60;（删除中）、&#x60;deleted&#x60;（已删除）。
 - 本接口为异步接口。请求受理成功后，资源通常先进入 &#x60;pending&#x60;，待底层资源准备完成后进入 &#x60;ready&#x60;；如创建失败则进入 &#x60;failed&#x60;。建议通过“查询 Code Interpreter 详情”或“查询 Code Interpreter 列表”轮询确认最终状态。
@@ -3271,9 +7843,14 @@ class AGENTGRID extends Service {
       * @param {Object} opts - parameters
       * @param {string} opts.name - Code Interpreter 名称。长度为 1~32 个字符，可包含中文、数字、大小写字母、下划线、中划线或点。
       * @param {string} [opts.description] - Code Interpreter 描述信息。  optional
+      * @param {string} [opts.roleName] - Code Interpreter 绑定的实例角色  optional
+      * @param {resourceConfiguration} [opts.resourceConfiguration] - Code Interpreter 资源配置；不指定时使用 1 vCPU、2 GiB 内存。  optional
+      * @param {logConfiguration} [opts.logConfiguration] - Code Interpreter 云日志投递配置。不传或 enabled&#x3D;false 时不开启日志投递。  optional
       * @param {string} [opts.authenticationType] - Code Interpreter 鉴权方式，当前仅支持 &#x60;API_KEY&#x60;  optional
       * @param {string} [opts.clientToken] - 用于保证请求幂等性。  optional
       * @param {string} opts.networkConfiguration - Code Interpreter 网络配置类型。当前支持 &#x60;public&#x60; 和 &#x60;sandbox&#x60;。
+      * @param {array} [opts.tags] - Code Interpreter 用户标签配置。  optional
+      * @param {string} [opts.resourceGroupId] - Code Interpreter 所属资源组 ID；不指定时使用默认资源组。  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -3315,6 +7892,18 @@ class AGENTGRID extends Service {
     if (opts.description !== undefined && opts.description !== null) {
       postBody['description'] = opts.description
     }
+    if (opts.roleName !== undefined && opts.roleName !== null) {
+      postBody['roleName'] = opts.roleName
+    }
+    if (
+      opts.resourceConfiguration !== undefined &&
+      opts.resourceConfiguration !== null
+    ) {
+      postBody['resourceConfiguration'] = opts.resourceConfiguration
+    }
+    if (opts.logConfiguration !== undefined && opts.logConfiguration !== null) {
+      postBody['logConfiguration'] = opts.logConfiguration
+    }
     if (
       opts.authenticationType !== undefined &&
       opts.authenticationType !== null
@@ -3330,6 +7919,12 @@ class AGENTGRID extends Service {
     ) {
       postBody['networkConfiguration'] = opts.networkConfiguration
     }
+    if (opts.tags !== undefined && opts.tags !== null) {
+      postBody['tags'] = opts.tags
+    }
+    if (opts.resourceGroupId !== undefined && opts.resourceGroupId !== null) {
+      postBody['resourceGroupId'] = opts.resourceGroupId
+    }
 
     let queryParams = {}
 
@@ -3338,7 +7933,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -3453,7 +8048,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -3570,7 +8165,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -3708,7 +8303,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -3790,7 +8385,8 @@ class AGENTGRID extends Service {
       * @param {Object} opts - parameters
       * @param {string} opts.codeInterpreterId - Code Interpreter ID
       * @param {string} [opts.name] - Session 名称。长度为 1~32 个字符，可包含中文、数字、大小写字母、下划线、中划线或点。  optional
-      * @param {integer} [opts.maxLifeTime] - Session 存活时间（秒）。取值范围为60～28800，默认为900秒（15分钟）。  optional
+      * @param {boolean} [opts.persistent] - 是否开启长程运行。开启后 Session 不受最大生命周期限制，需要主动删除。  optional
+      * @param {integer} [opts.maxLifeTime] - Session 最大生命周期，单位为秒。仅在 persistent 为 false 时生效，取值范围为 60～28800，默认值为 900。  optional
       * @param {string} [opts.clientToken] - 用于保证请求幂等性。  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
@@ -3829,6 +8425,9 @@ class AGENTGRID extends Service {
     if (opts.name !== undefined && opts.name !== null) {
       postBody['name'] = opts.name
     }
+    if (opts.persistent !== undefined && opts.persistent !== null) {
+      postBody['persistent'] = opts.persistent
+    }
     if (opts.maxLifeTime !== undefined && opts.maxLifeTime !== null) {
       postBody['maxLifeTime'] = opts.maxLifeTime
     }
@@ -3844,7 +8443,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -3970,7 +8569,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']
@@ -4100,7 +8699,7 @@ class AGENTGRID extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.2'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  agentgrid/1.0.22'
     }
 
     let contentTypes = ['application/json']

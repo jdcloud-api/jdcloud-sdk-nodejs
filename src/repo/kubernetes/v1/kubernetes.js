@@ -30,7 +30,7 @@ Service._services[serviceId] = true
 
 /**
  * kubernetes service.
- * @version 1.4.18
+ * @version 1.4.19
  */
 
 class KUBERNETES extends Service {
@@ -92,7 +92,7 @@ class KUBERNETES extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -210,7 +210,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -432,7 +432,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -543,7 +543,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -666,7 +666,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -780,7 +780,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -922,7 +922,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -1043,7 +1043,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -1164,7 +1164,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -1279,7 +1279,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -1406,7 +1406,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -1527,7 +1527,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -1644,7 +1644,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -1780,7 +1780,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -1904,7 +1904,7 @@ JKE.NODE_RESET.FAILED 表示确认失败；JKE.NODE_RESET.OUTCOME_UNKNOWN 表示
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -2032,7 +2032,7 @@ JKE.NODE_RESET.FAILED 表示确认失败；JKE.NODE_RESET.OUTCOME_UNKNOWN 表示
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -2144,7 +2144,7 @@ JKE.NODE_RESET.FAILED 表示确认失败；JKE.NODE_RESET.OUTCOME_UNKNOWN 表示
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -2323,7 +2323,7 @@ JKE.NODE_RESET.FAILED 表示确认失败；JKE.NODE_RESET.OUTCOME_UNKNOWN 表示
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -2433,7 +2433,7 @@ JKE.NODE_RESET.FAILED 表示确认失败；JKE.NODE_RESET.OUTCOME_UNKNOWN 表示
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -2566,7 +2566,7 @@ JKE.NODE_RESET.FAILED 表示确认失败；JKE.NODE_RESET.OUTCOME_UNKNOWN 表示
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -2693,7 +2693,7 @@ JKE.NODE_RESET.FAILED 表示确认失败；JKE.NODE_RESET.OUTCOME_UNKNOWN 表示
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -2833,7 +2833,7 @@ JKE.NODE_RESET.FAILED 表示确认失败；JKE.NODE_RESET.OUTCOME_UNKNOWN 表示
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -2920,6 +2920,7 @@ JKE.NODE_RESET.FAILED 表示确认失败；JKE.NODE_RESET.OUTCOME_UNKNOWN 表示
       * @param {} [opts.imageId] - 重置时使用的镜像 ID（可选）  optional
       * @param {} [opts.autoStop] - 是否自动停机（可选），默认 false；recover 为 true 时忽略此参数  optional
       * @param {} [opts.recover] - 是否先迁移恢复再重建系统并启动（可选），默认 false；为 true 时授权停机并忽略 autoStop，实例 ID 保持不变，不支持 HPC 节点  optional
+      * @param {} [opts.keyNames] - SSH密钥对名称（可选），当前仅支持一个。使用中的SSH密钥请勿删除。若不传则沿用节点组已有密钥，如果节点组未设置密钥则忽略  optional
       * @param {} [opts.password] - 重置密码（可选），若不传则沿用节点组或集群已有密码  optional
       * @param {} [opts.description] - 故障描述，最长 256 个字符；recover 为 true 时必填且不能仅含空白，recover 为 false 时忽略  optional
       * @param {} [opts.reproductionCommand] - 故障复现命令，最长 2048 个 UTF-8 字节，仅保存展示不执行；recover 为 true 时必填，recover 为 false 时忽略  optional
@@ -2971,6 +2972,9 @@ CMP 查询仅覆盖系统重建和启动之前的迁移恢复阶段。
     if (opts.recover !== undefined && opts.recover !== null) {
       postBody['recover'] = opts.recover
     }
+    if (opts.keyNames !== undefined && opts.keyNames !== null) {
+      postBody['keyNames'] = opts.keyNames
+    }
     if (opts.password !== undefined && opts.password !== null) {
       postBody['password'] = opts.password
     }
@@ -2996,7 +3000,7 @@ CMP 查询仅覆盖系统重建和启动之前的迁移恢复阶段。
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -3116,7 +3120,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -3292,7 +3296,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -3403,7 +3407,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -3546,7 +3550,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -3656,7 +3660,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -3782,7 +3786,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -3902,7 +3906,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -4025,7 +4029,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -4145,7 +4149,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -4268,7 +4272,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -4374,7 +4378,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -4481,7 +4485,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -4608,7 +4612,7 @@ clusterName - 根据 cluster 名称查询
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -4724,7 +4728,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -4902,7 +4906,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -5013,7 +5017,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -5132,7 +5136,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -5246,7 +5250,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']
@@ -5353,7 +5357,7 @@ id - id，支持多个
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.18'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  kubernetes/1.4.19'
     }
 
     let contentTypes = ['application/json']

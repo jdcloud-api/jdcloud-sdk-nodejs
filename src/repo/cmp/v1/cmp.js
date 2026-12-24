@@ -30,7 +30,7 @@ Service._services[serviceId] = true
 
 /**
  * cmp service.
- * @version 0.2.16
+ * @version 0.2.17
  */
 
 class CMP extends Service {
@@ -103,7 +103,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -271,7 +271,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -404,7 +404,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -517,7 +517,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -641,7 +641,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -768,7 +768,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -848,7 +848,7 @@ class CMP extends Service {
       * @param {integer} [opts.pageSize] - 分页大小；&lt;br&gt;默认为20；取值范围[10, 100]。  optional
       * @param {string} opts.eventType - 事件类型
 - Evacuate：非预期
-- Maintenance：预期，包含系统运维以及实例异常的迁移、维修、重启、观察事件
+- Maintenance：预期，包含系统运维、实例异常的迁移、维修、重启、观察事件，以及系统故障的维修、重启、恢复事件
 - OfflineMachine：实例所在宿主机下线
 - HpcEvacuate：异构计算实例非预期
 
@@ -868,7 +868,7 @@ class CMP extends Service {
       * @param {filter} [opts.filters] - &lt;b&gt;filters 中支持使用以下关键字进行过滤&lt;/b&gt;
 &#x60;eventId&#x60;: 运维事件ID，精确匹配，支持多个。
 &#x60;resourceId&#x60;: 资源ID，精确匹配，支持多个。
-&#x60;eventStatus&#x60;: 运维事件状态，精确匹配，支持多个；Avoided（已避免）事件不会返回，显式传入Avoided时返回空列表。
+&#x60;eventStatus&#x60;: 运维事件状态，精确匹配，支持多个；取值与响应中的eventState一致，包含Avoided（已规避）。
 &#x60;resourceType&#x60;: 资源类型，精确匹配，可传多个值但仅第一个非空值生效，取值忽略大小写；常用值为kvm、hpc、docker，未知值返回空结果。未传或取值全部为空白时不按资源类型过滤；过滤在分页和totalCount统计前生效。
   optional
       * @param {string} regionId - ID of the region
@@ -925,7 +925,7 @@ class CMP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -1024,10 +1024,9 @@ stopped：不自动开机，包括失败后的兜底开机，并跳过原有runn
       * @param {string} [opts.commandOutput] - 故障复现命令输出，最多16384个UTF-8字节；必填且不能仅包含空白字符。
 按原文保存，超出长度限制时拒绝，不截断。
   optional
-      * @param {boolean} [opts.discardLocalDataDisk] - 是否允许本次迁移丢弃本地数据盘，缺省或false保持原迁移行为，仅显式true时允许弃盘。
-true仅支持云系统盘VM实例，保留系统盘和云数据盘，不支持本地系统盘。
-不要求实例实际存在本地数据盘，纯云盘或无数据盘实例满足上述条件时也可传true。
-异构计算实例传入该参数时会忽略且不向下游透传。
+      * @param {boolean} [opts.discardLocalDataDisk] - 是否允许Recover（备机恢复）丢弃本地数据盘，缺省或false表示不新增弃盘授权，仅显式true时授权丢弃本地数据盘；仅对VM云主机生效。
+  optional
+      * @param {boolean} [opts.discardLocalSystemDisk] - 是否允许Recover（备机恢复）丢弃本地系统盘，缺省或false表示不新增弃盘授权，仅显式true时授权丢弃本地系统盘；仅对VM云主机生效。
   optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
@@ -1090,6 +1089,12 @@ true仅支持云系统盘VM实例，保留系统盘和云数据盘，不支持�
     ) {
       postBody['discardLocalDataDisk'] = opts.discardLocalDataDisk
     }
+    if (
+      opts.discardLocalSystemDisk !== undefined &&
+      opts.discardLocalSystemDisk !== null
+    ) {
+      postBody['discardLocalSystemDisk'] = opts.discardLocalSystemDisk
+    }
 
     let queryParams = {}
 
@@ -1098,7 +1103,7 @@ true仅支持云系统盘VM实例，保留系统盘和云数据盘，不支持�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -1190,9 +1195,9 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
       * @param {filter} [opts.filters] - &lt;b&gt;filters 中支持使用以下关键字进行过滤&lt;/b&gt;
 &#x60;eventId&#x60;: 运维事件ID，精确匹配，支持多个。
 &#x60;resourceId&#x60;: 资源ID，精确匹配，支持多个。
-&#x60;eventStatus&#x60;: 运维事件状态，精确匹配，支持多个；Avoided（已避免）事件不会返回，显式传入Avoided时返回空列表。
+&#x60;eventStatus&#x60;: 运维事件状态，精确匹配，支持多个；取值与响应中的eventState一致，包含Avoided（已规避）。
 &#x60;resourceType&#x60;: 资源类型，精确匹配，可传多个值但仅第一个非空值生效，取值忽略大小写；常用值为kvm、hpc、docker，未知值返回空结果。未传或取值全部为空白时不按资源类型过滤；如需仅查看HPC资源，请显式传入hpc。
-&#x60;nodeState&#x60;: 聚合后的资源节点状态，精确匹配，支持多个；可选值为Inquiring、Scheduled、Executing、Executed、Canceled、Failed、Frozen、Reject、SreConfirm、TransferredToFailover。
+&#x60;nodeState&#x60;: 聚合后的资源节点状态，精确匹配，支持多个；可选值为Inquiring、Scheduled、Avoided、Executing、Executed、Canceled、Failed、Frozen、Reject、SreConfirm、TransferredToFailover。
 &#x60;authorizationState&#x60;: 聚合后的资源授权状态，精确匹配，支持多个；可选值为Authorized、PendingAuthorization、NoAuthorization。
 过滤项名称忽略大小写。
 同一过滤字段中的多个值按OR匹配，不同过滤字段之间按AND匹配。状态过滤完成后再计算totalCount并分页。
@@ -1243,7 +1248,7 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -1411,7 +1416,7 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -1539,7 +1544,7 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -1613,9 +1618,26 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
 
   /**
       *  授权计划迁移系统中的运维事件。授权前会校验事件与当前账号的归属关系，资源ID由后端根据事件获取，仅支持计划迁移系统内的事件。
+targetState、mode、discardLocalDataDisk、discardLocalSystemDisk 仅对VM云主机事件生效，非VM事件显式传入时会被下游拒绝。
+最终实际动作为Recover（备机恢复）时，要求账号已开通灰度；Repair和Reboot不校验该灰度。
 
       * @param {Object} opts - parameters
       * @param {string} opts.eventId - 运维事件ID
+      * @param {string} [opts.targetState] - 可选的恢复后开机策略，仅支持VM云主机，忽略首尾空白并统一为小写。
+running：按开机意图执行，开机条件、调用、轮询及失败处理沿用原流程。
+stopped：不自动开机，包括失败后的兜底开机，且不会主动关闭已运行的实例。
+不传时沿用原恢复后开机行为。
+  optional
+      * @param {string} [opts.mode] - 可选的处置动作，传入值忽略大小写，服务端统一为Repair、Recover、Reboot。
+Repair：本地维修；Recover：备机恢复；Reboot：重启。
+不传时沿用事件原策略动作，原策略动作为空时按Recover执行。
+  optional
+      * @param {boolean} [opts.discardLocalDataDisk] - 仅在显式传true时为本次恢复新增丢弃本地数据盘授权；缺省或false不新增授权，也不覆盖事件原有授权。
+仅在Recover执行时使用；与discardLocalSystemDisk相互独立，不能互相替代。
+  optional
+      * @param {boolean} [opts.discardLocalSystemDisk] - 仅在显式传true时为本次恢复新增丢弃本地系统盘授权；缺省或false不新增授权。
+仅在Recover执行时使用；与discardLocalDataDisk相互独立，不能互相替代。
+  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -1642,6 +1664,24 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let postBody = {}
+    if (opts.targetState !== undefined && opts.targetState !== null) {
+      postBody['targetState'] = opts.targetState
+    }
+    if (opts.mode !== undefined && opts.mode !== null) {
+      postBody['mode'] = opts.mode
+    }
+    if (
+      opts.discardLocalDataDisk !== undefined &&
+      opts.discardLocalDataDisk !== null
+    ) {
+      postBody['discardLocalDataDisk'] = opts.discardLocalDataDisk
+    }
+    if (
+      opts.discardLocalSystemDisk !== undefined &&
+      opts.discardLocalSystemDisk !== null
+    ) {
+      postBody['discardLocalSystemDisk'] = opts.discardLocalSystemDisk
+    }
 
     let queryParams = {}
 
@@ -1651,7 +1691,7 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -1778,7 +1818,7 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']
@@ -1888,7 +1928,7 @@ totalCount始终表示聚合及状态过滤后满足条件的唯一资源总数�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.16'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cmp/0.2.17'
     }
 
     let contentTypes = ['application/json']

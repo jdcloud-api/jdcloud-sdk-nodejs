@@ -30,7 +30,7 @@ Service._services[serviceId] = true
 
 /**
  * hpc service.
- * @version 4.4.20
+ * @version 4.5.24
  */
 
 class HPC extends Service {
@@ -102,7 +102,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -268,7 +268,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -385,7 +385,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -499,7 +499,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -592,7 +592,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -705,7 +705,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -820,7 +820,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -990,7 +990,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -1108,7 +1108,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -1237,7 +1237,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -1365,7 +1365,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -1438,6 +1438,120 @@ class HPC extends Service {
   }
 
   /**
+      *  批量查询实例的当前任务进度。重复的实例ID只查询一次。
+未找到的实例在对应结果中返回 &#x60;lookupStatus&#x3D;NOT_FOUND&#x60;。
+
+      * @param {Object} opts - parameters
+      * @param {array} [opts.instanceIds] - 待查询的实例ID列表，单次最少1个、最多100个，不允许包含空白ID。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param instanceTaskProgress taskProgresses
+      */
+
+  describeInstanceTaskProgresses (
+    opts,
+    regionId = this.config.regionId,
+    callback
+  ) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeInstanceTaskProgresses"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = {}
+    if (opts.instanceIds !== undefined && opts.instanceIds !== null) {
+      postBody['instanceIds'] = opts.instanceIds
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeInstanceTaskProgresses with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/baremetals:describeTaskProgresses',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
       *  查询实例详情。
 
       * @param {Object} opts - parameters
@@ -1478,7 +1592,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -1590,7 +1704,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -1702,7 +1816,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -1814,7 +1928,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -1919,7 +2033,8 @@ class HPC extends Service {
 **linux系统**：支持 &#x60;bash&#x60; 和 &#x60;python&#x60;，编码前须分别以 &#x60;#!/bin/bash&#x60; 和 &#x60;#!/usr/bin/env python&#x60; 作为内容首行。
   optional
       * @param {boolean} [opts.clearDataDisks] - 是否清空数据盘数据，false为不清空，true为清空，默认不清空。  optional
-      * @param {integer} [opts.secondaryIpMaskLen] - 指定分配的网段掩码长度, 支持24-28位掩码长度，不能与secondaryIpCount同时指定，不支持抢占重分配。该参数依赖子网的预分配网段。  optional
+      * @param {integer} [opts.secondaryIpMaskLen] - 指定分配的网段掩码长度, 支持24-28位掩码长度，不支持抢占重分配。该参数依赖子网的预分配网段。  optional
+      * @param {integer} [opts.secondaryIpMaskCount] - 指定掩码创建的个数，必须与secondaryIpMaskLen同时存在，取值范围[1,10]。当secondaryIpMaskLen存在时，默认值为1。  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -1976,6 +2091,12 @@ class HPC extends Service {
     ) {
       postBody['secondaryIpMaskLen'] = opts.secondaryIpMaskLen
     }
+    if (
+      opts.secondaryIpMaskCount !== undefined &&
+      opts.secondaryIpMaskCount !== null
+    ) {
+      postBody['secondaryIpMaskCount'] = opts.secondaryIpMaskCount
+    }
 
     let queryParams = {}
 
@@ -1985,7 +2106,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -2120,7 +2241,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -2242,7 +2363,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -2364,7 +2485,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -2486,7 +2607,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -2617,7 +2738,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -2720,7 +2841,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -2879,7 +3000,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -3001,7 +3122,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -3118,7 +3239,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -3236,7 +3357,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -3363,7 +3484,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -3475,7 +3596,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -3595,7 +3716,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -3715,7 +3836,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -3834,7 +3955,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -3959,7 +4080,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -4112,7 +4233,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -4156,6 +4277,155 @@ class HPC extends Service {
 
     let request = super.makeRequest(
       '/regions/{regionId}/network:describeCommunicationRange',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  为指定实例的主网卡新增多个辅助 CIDR 网段。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.instanceId - 实例ID。
+      * @param {string} opts.networkInterfaceId - 主网卡ID。
+      * @param {integer} [opts.secondaryIpMaskCount] - 指定掩码创建的个数，必须与secondaryIpMaskLen同时存在，取值范围[1,10]。当secondaryIpMaskLen存在时，默认值为1。  optional
+      * @param {integer} opts.secondaryIpMaskLen - 指定分配的网段掩码长度, 支持24-28位掩码长度，不支持抢占重分配。该参数依赖子网的预分配网段。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  createSecondaryCidr (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  createSecondaryCidr"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.instanceId === undefined || opts.instanceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.instanceId' when calling createSecondaryCidr"
+      )
+    }
+    if (
+      opts.networkInterfaceId === undefined ||
+      opts.networkInterfaceId === null
+    ) {
+      throw new Error(
+        "Missing the required parameter 'opts.networkInterfaceId' when calling createSecondaryCidr"
+      )
+    }
+    if (
+      opts.secondaryIpMaskLen === undefined ||
+      opts.secondaryIpMaskLen === null
+    ) {
+      throw new Error(
+        "Missing the required parameter 'opts.secondaryIpMaskLen' when calling createSecondaryCidr"
+      )
+    }
+
+    let postBody = {}
+    if (
+      opts.networkInterfaceId !== undefined &&
+      opts.networkInterfaceId !== null
+    ) {
+      postBody['networkInterfaceId'] = opts.networkInterfaceId
+    }
+    if (
+      opts.secondaryIpMaskCount !== undefined &&
+      opts.secondaryIpMaskCount !== null
+    ) {
+      postBody['secondaryIpMaskCount'] = opts.secondaryIpMaskCount
+    }
+    if (
+      opts.secondaryIpMaskLen !== undefined &&
+      opts.secondaryIpMaskLen !== null
+    ) {
+      postBody['secondaryIpMaskLen'] = opts.secondaryIpMaskLen
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      instanceId: opts.instanceId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call createSecondaryCidr with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/network/{instanceId}:createSecondaryCidr',
       'POST',
       pathParams,
       queryParams,
@@ -4242,7 +4512,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -4355,7 +4625,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -4463,7 +4733,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -4562,7 +4832,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -4664,7 +4934,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -4781,7 +5051,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -4897,7 +5167,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -5009,7 +5279,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']
@@ -5104,7 +5374,7 @@ class HPC extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.4.20'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  hpc/4.5.24'
     }
 
     let contentTypes = ['application/json']

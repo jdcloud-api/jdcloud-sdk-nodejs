@@ -33,7 +33,7 @@ Service._services[serviceId] = true
 
 /**
  * jdaip service.
- * @version 1.0.14
+ * @version 1.0.65
  */
 
 class JDAIP extends Service {
@@ -45,6 +45,373 @@ class JDAIP extends Service {
       options._defaultEndpoint.host || 'jdaip.jdcloud-api.com'
     options.basePath = '/v1' // 默认要设为空""
     super(serviceId, options)
+  }
+
+  /**
+      *  按名称、关键词、地域及筛选项查询业务可见的模板列表，支持分页。返回模板概要、卡片简介和关联选项展示信息，不包含参数全文。
+不同筛选条件之间为AND；modelIds和gpuTypeIds各自组内为OR。任务类型、框架和快捷项为单选，模型和GPU编号数组分别使用modelIds.1、modelIds.2及gpuTypeIds.1、gpuTypeIds.2连续编号传参。
+关键词按空白拆分，各词均须命中名称、简介或展示标签之一；不同词可以命中不同字段，不区分大小写，%和_按字面匹配。
+模型系列选择可根据筛选配置中的modelSeries展开具体模型编号；没有启用模型的系列不能作为有效选择。快捷项须来自当前推荐位配置。
+regionId通过请求路径必传，用于模板适用地域筛选。按修改时间倒序返回，每个模板只出现一次，无匹配或页码越界时templates为空数组。
+每个模板固定返回logoUrl，未填写时为空字符串（&quot;&quot;），不省略也不返回null。
+每个模板固定返回字符串updateTime，表示模板最后更新时间；原样返回数据库update_time，格式为YYYY-MM-DD HH:mm:ss.ffffff，保留六位微秒，不省略也不返回null。
+      * @param {Object} opts - parameters
+      * @param {string} [opts.name] - 按模板名称包含式匹配，去首尾空白后不区分大小写。  optional
+      * @param {string} [opts.keyword] - 综合搜索名称、卡片简介和展示标签。按空白拆词，各词均须命中，不区分大小写；%和_按字面匹配。空字符串不增加搜索条件。  optional
+      * @param {string} [opts.taskTypeId] - 任务类型选项编号，单选；选项须有效且类别匹配。  optional
+      * @param {string} [opts.frameworkId] - 框架选项编号，单选；选项须有效且类别匹配。  optional
+      * @param {string} [opts.shortcutOptionId] - 当前快捷推荐位的选项编号，单选，支持全部六类选项。选择“全部”或清除快捷筛选时省略。  optional
+      * @param {integer} [opts.pageNumber] - 查询页码，默认1，最小为1。  optional
+      * @param {integer} [opts.pageSize] - 每页记录数，默认10，仅支持10、20或50。  optional
+      * @param {string} [opts.modelIds] - 模型选项编号数组，任一模型匹配即可。选择具体模型时传单个编号，选择系列时根据modelSeries展开启用模型编号。未选择时省略；使用modelIds.1、modelIds.2等从1开始的连续编号；每组原始成员数最多200项，先检查上限再按区分大小写的业务ID去重，不同编号重复同一合法ID允许。第201个原始成员、断档、同一query key重复出现、空白或空值、非法下标（0、负数、非整数、前导零等）返回HTTP 400 INVALID_ARGUMENT，不截断或丢弃非法项，不先去重绕过原始上限。  optional
+      * @param {string} [opts.gpuTypeIds] - GPU类型选项编号数组，任一类型匹配即可，选项须有效且类别匹配。未选择时省略；使用gpuTypeIds.1、gpuTypeIds.2等从1开始的连续编号；每组原始成员数最多200项，先检查上限再按区分大小写的业务ID去重，不同编号重复同一合法ID允许。第201个原始成员、断档、同一query key重复出现、空白或空值、非法下标（0、负数、非整数、前导零等）返回HTTP 400 INVALID_ARGUMENT，不截断或丢弃非法项，不先去重绕过原始上限。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param integer totalCount  匹配记录总数；无匹配为0。
+      * @param quickStartTemplateBrief templates
+      */
+
+  describeQuickStartTemplates (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeQuickStartTemplates"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.name !== undefined && opts.name !== null) {
+      queryParams['name'] = opts.name
+    }
+    if (opts.keyword !== undefined && opts.keyword !== null) {
+      queryParams['keyword'] = opts.keyword
+    }
+    if (opts.taskTypeId !== undefined && opts.taskTypeId !== null) {
+      queryParams['taskTypeId'] = opts.taskTypeId
+    }
+    if (opts.frameworkId !== undefined && opts.frameworkId !== null) {
+      queryParams['frameworkId'] = opts.frameworkId
+    }
+    if (opts.shortcutOptionId !== undefined && opts.shortcutOptionId !== null) {
+      queryParams['shortcutOptionId'] = opts.shortcutOptionId
+    }
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+    Object.assign(queryParams, super.buildArrayParam(opts.modelIds, 'modelIds'))
+    Object.assign(
+      queryParams,
+      super.buildArrayParam(opts.gpuTypeIds, 'gpuTypeIds')
+    )
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeQuickStartTemplates with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/api-regions/{regionId}/quickStartTemplates',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  根据templateId获取当前地域下可用的模板详情，用于模板展示与任务请求构建。
+返回基本信息、参数原文及关联选项展示信息，并将本次详情读取的模板config_version原样返回为configVersion，供任务抽屉使用。
+仅在模板内容实际变更时推进版本。description原样返回数据库保存的Markdown内容，前端直接渲染；本接口不创建任务，也不下载外部文档。
+模板不存在或当前不可用时返回NOT_FOUND。
+每个模板固定返回logoUrl，未填写时为空字符串（&quot;&quot;），不省略也不返回null。
+每个模板固定返回字符串updateTime，表示模板最后更新时间；原样返回数据库update_time，格式为YYYY-MM-DD HH:mm:ss.ffffff，保留六位微秒，不省略也不返回null。
+      * @param {Object} opts - parameters
+      * @param {string} opts.templateId - 模板标识。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param quickStartTemplateDetail quickStartTemplateDetail
+      */
+
+  getQuickStartTemplate (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  getQuickStartTemplate"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.templateId === undefined || opts.templateId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.templateId' when calling getQuickStartTemplate"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      templateId: opts.templateId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call getQuickStartTemplate with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/api-regions/{regionId}/quickStartTemplates/{templateId}',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  一次返回快速开始页面的完整业务筛选候选options、可展示快捷推荐位shortcutTags，不分页或截断。
+options返回六类已启用且未删除的选项，包含类型、名称、启用状态和模型系列，不包含引用数量，可供页面本地分组、搜索和分页。
+隐藏关联选项未启用或已删除的推荐位，保持剩余配置的相对顺序，不按编号或名称重新排序；空数组表示隐藏快捷区域，“全部”由页面生成。
+选项与推荐位来自同一次一致性快照。
+      * @param {Object} opts - parameters
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param quickStartCatalog quickStartCatalog
+      */
+
+  getQuickStartCatalog (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  getQuickStartCatalog"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call getQuickStartCatalog with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/api-regions/{regionId}/quickStartCatalog',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
   }
 
   /**
@@ -94,7 +461,7 @@ class JDAIP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -238,7 +605,7 @@ class JDAIP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -374,7 +741,7 @@ class JDAIP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -495,7 +862,7 @@ class JDAIP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -641,7 +1008,7 @@ class JDAIP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -767,7 +1134,7 @@ class JDAIP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -918,7 +1285,7 @@ class JDAIP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -1054,7 +1421,7 @@ class JDAIP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -1201,7 +1568,7 @@ class JDAIP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -1320,7 +1687,7 @@ class JDAIP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -1465,7 +1832,7 @@ class JDAIP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -1550,7 +1917,8 @@ class JDAIP extends Service {
 - **资源配置**：队列、GPU/CPU/内存、节点数量、可用区（公共资源池/共享资源池）
 - **存储配置**：OSS/CFS/JPFS 为外部共享存储（&#x60;storageSpaces&#x60;）；本地存储为顶层字段 &#x60;localStorage&#x60;（训练节点本地临时高速缓存，仅专属资源池，每个任务最多一个）
 - **数据与模型**：数据集、模型、代码仓库配置
-- **高级配置**：重启策略（仅异构节点池+PyTorch）、健康检测、公共池排队超时、容器特权模式（仅专属资源池整机 GPU）
+- **高级配置**：重启策略（仅异构节点池+PyTorch）、健康检测、公共池排队超时、容器特权模式（专属池按整机 GPU，公共池/共享池按规格标记）
+- **用户通知**：&#x60;jobParam.userNotifyConfig&#x60; 为可选的用户通知投递配置列表（event → channels 映射），支持 &#x60;JobCreateSuccess&#x60;（创建成功）、&#x60;JobCreateFailed&#x60;（创建失败），渠道当前仅支持 &#x60;sms&#x60;（短信通知）
 
 ## 创建流程
 
@@ -1569,7 +1937,8 @@ class JDAIP extends Service {
 - 共享资源池固定使用 &#x60;queueId&#x3D;joybuilder-exclusive-queue&#x60;；用户必须已加入共享池且存在启用的 user queue
 - 共享资源池创建任务时 &#x60;taskPriority&#x60; 必填，取值范围 &#x60;1..9&#x60;；公共资源池不支持 &#x60;taskPriority&#x60;
 - &#x60;queuingTimeoutMinutes&#x60; 仅公共资源池和共享资源池生效，排队超时后任务自动回滚为创建失败
-- &#x60;privileged&#x3D;true&#x60; 仅支持专属资源池整机 GPU 任务；&#x60;Ascend&#x60; 前缀型号要求单实例申请 16 卡，其他非空 GPU 型号要求单实例申请 8 卡；Ray 全部角色都必须满足
+- &#x60;privileged&#x3D;true&#x60; 在专属资源池要求整机 GPU：&#x60;Ascend&#x60; 前缀型号单实例申请 16 卡，其他非空 GPU 型号 8 卡，Ray 全部角色都必须满足
+- 公共资源池/共享资源池忽略该入参，最终状态由规格的特权标记与承载集群范围决定（标记开启且集群为内场时开启），Ray 按角色独立裁定、各角色可以不同，任务级返回值表示任一角色开启即为 &#x60;true&#x60;
 - 本地存储（顶层字段 &#x60;localStorage&#x60;）仅支持专属资源池（接口会校验拒绝公共资源池），每个任务最多一个，数据随实例删除/销毁自动清除、不支持持久化，不可存放 checkpoint、模型权重等关键数据
 - 本地存储依赖队列节点已配置本地高速盘（目前主要是异构专属节点池具备该能力），接口暂不校验节点本地盘能力，若节点不满足条件，任务会调度失败并停留在排队/启动中，而非创建时直接报错
 
@@ -1624,7 +1993,7 @@ class JDAIP extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -1701,6 +2070,7 @@ class JDAIP extends Service {
 
 获取训练任务的完整配置信息和运行状态，包括基本信息、镜像配置、资源配置、存储配置、运行配置、Pod信息等。
 Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;；混合成功/失败时状态为 &#x60;partial-success&#x60;。
+&#x60;result.jobDetailInfo.userNotifyConfig&#x60; 返回用户通知投递配置列表（event → channels 映射），支持 &#x60;JobCreateSuccess&#x60;（创建成功）、&#x60;JobCreateFailed&#x60;（创建失败），渠道当前仅支持 &#x60;sms&#x60;（短信通知）。
 
 ## 使用场景
 
@@ -1752,7 +2122,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -1905,7 +2275,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -2035,7 +2405,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -2167,7 +2537,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -2318,7 +2688,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -2448,7 +2818,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -2597,7 +2967,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -2740,7 +3110,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -2879,7 +3249,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -3027,7 +3397,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -3179,7 +3549,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -3264,7 +3634,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
       * @param {filter} [opts.filters] - &lt;b&gt;filters 中支持使用以下关键字进行过滤&lt;/b&gt;
 &#x60;profilingId&#x60;: 性能分析任务ID，模糊匹配，支持单个。
 &#x60;name&#x60;: 性能分析任务名称，模糊匹配，支持单个。
-&#x60;status&#x60;: 任务状态，精确匹配，支持多个，可选(pending/running/completed/failed/expired)。
+&#x60;status&#x60;: 任务状态，精确匹配，支持多个，可选(pending/running/success/failed/expired)。
 &#x60;targetType&#x60;: 监控目标类型，精确匹配，支持多个，可选(instance/pid)。
   optional
       * @param {string} regionId - ID of the region
@@ -3316,7 +3686,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -3514,7 +3884,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -3596,12 +3966,15 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
       * @param {string} opts.workspaceId - 工作空间ID
       * @param {string} opts.jobId - 训练任务ID
       * @param {string} opts.profilingId - 性能分析任务ID
+      * @param {boolean} [opts.needPage] - 是否对实例列表分页；不传或为false时返回全部实例，&#x60;pageNumber&#x60;、&#x60;pageSize&#x60; 不生效。  optional
       * @param {integer} [opts.pageNumber] - 页码；默认为1。  optional
       * @param {integer} [opts.pageSize] - 分页大小；默认为20；取值范围[1, 100]。  optional
       * @param {filter} [opts.filters] - &lt;b&gt;filters 中支持使用以下关键字进行过滤&lt;/b&gt;
 &#x60;instanceName&#x60;: 实例名称，模糊匹配，支持单个。
 &#x60;nodeName&#x60;: 所属节点名称，模糊匹配，支持单个。
 &#x60;collectStatus&#x60;: 采集状态，精确匹配，支持多个，可选(pending/collecting/success/failed)。
+&#x60;ip&#x60;: 实例 IP（Pod IP），精确匹配，支持单个；格式非法直接报 INVALID_ARGUMENT。
+&#x60;nodeIp&#x60;: 节点 IP，精确匹配，支持单个；格式非法直接报 INVALID_ARGUMENT。
   optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
@@ -3643,6 +4016,9 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
 
     let postBody = null
     let queryParams = {}
+    if (opts.needPage !== undefined && opts.needPage !== null) {
+      queryParams['needPage'] = opts.needPage
+    }
     if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
       queryParams['pageNumber'] = opts.pageNumber
     }
@@ -3659,7 +4035,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -3792,7 +4168,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -3837,6 +4213,166 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     let request = super.makeRequest(
       '/train/{regionId}/workspaces/{workspaceId}/jobs/{jobId}/profilingTasks/{profilingId}',
       'DELETE',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  对性能分析任务的采集结果触发一次 AI 性能诊断。
+
+平台把任务级平台上下文快照、实例内进程快照与 joyprofiler 的 analysis 报告一并提交给大模型，
+产出结构化的性能诊断结论（现象-根因判断、调优建议等）。
+
+## 异步触发
+
+- **本接口不返回诊断结论**，只返回触发后的即时状态。一次模型调用实测约 195 秒，HTTP 请求等不到结论
+- 触发后请轮询 &#x60;describeProfilingTask&#x60;（查询性能分析任务详情），通过其 &#x60;aiDiagnosisStatus&#x60; 字段判断进度，
+  诊断成功后从同一接口的 &#x60;aiDiagnosis&#x60; 字段读取结论正文
+- 诊断失败不影响采集数据本身，采集结果仍可正常下载与转存
+
+## 幂等
+
+同一采集任务已有诊断在运行时，重复调用原样返回 &#x60;running&#x60;，**不会重复触发**，也不额外消耗次数。
+
+## 次数限制
+
+- 单个采集任务的 AI 诊断次数上限为 **3 次**
+- **只有诊断成功才计数**，诊断失败不消耗次数配额（与下载次数「发起即占用」的口径不同）
+- 已用次数由 &#x60;describeProfilingTask&#x60; 的 &#x60;aiAnalysisTimes&#x60; 字段返回，前端可据此决定触发入口是否可用
+
+## 注意事项
+
+- 采集任务不存在（或不属于该训练任务）时返回 &#x60;NOT_FOUND&#x60;
+- 次数已达上限时返回 &#x60;INVALID_ARGUMENT&#x60;，错误消息形如 &#x60;AI 分析次数已达上限 3&#x60;
+- 平台侧 AI 诊断能力未配置（&#x60;base_url&#x60; / &#x60;api_keys&#x60; / &#x60;models&#x60; 缺失）时返回 &#x60;INTERNAL&#x60;
+- 本次采集既没有 analysis 报告、也没有采集失败原因时无可诊断的正文，
+  该判定发生在异步阶段，本接口仍返回 &#x60;running&#x60;，最终体现为详情接口的 &#x60;aiDiagnosisStatus&#x60; 不流转
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间ID
+      * @param {string} opts.jobId - 训练任务ID
+      * @param {string} opts.profilingId - 性能分析任务ID
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param string status  触发后的即时诊断状态。本接口只在诊断**成功触发**时返回，取值恒为 &#x60;running&#x60;；
+触发失败直接返回错误码，不返回该字段。
+
+**说明：** 已有诊断在运行时同样返回 &#x60;running&#x60;（幂等，不重复触发）。
+终态 &#x60;success&#x60; / &#x60;failed&#x60; 由平台异步流转，需通过 &#x60;describeProfilingTask&#x60; 的 &#x60;aiDiagnosisStatus&#x60; 读取。
+
+      */
+
+  createAiAnalysis (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  createAiAnalysis"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling createAiAnalysis"
+      )
+    }
+    if (opts.jobId === undefined || opts.jobId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.jobId' when calling createAiAnalysis"
+      )
+    }
+    if (opts.profilingId === undefined || opts.profilingId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.profilingId' when calling createAiAnalysis"
+      )
+    }
+
+    let postBody = {}
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId,
+      jobId: opts.jobId,
+      profilingId: opts.profilingId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call createAiAnalysis with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/train/{regionId}/workspaces/{workspaceId}/jobs/{jobId}/profilingTasks/{profilingId}:aiAnalysis',
+      'POST',
       pathParams,
       queryParams,
       headerParams,
@@ -3924,7 +4460,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -4004,7 +4540,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
 ## 注意事项
 
 - 下载校验的是**实例级**采集状态：仅该实例的 &#x60;collectStatus&#x60; 为 &#x60;success&#x60; 时才允许下载，否则返回400
-- 采集任务整体状态为 &#x60;completed&#x60; 并不代表每个实例都可下载。部分实例采集失败时，任务整体仍可能为 &#x60;completed&#x60;，但失败实例的 &#x60;collectStatus&#x60; 为 &#x60;failed&#x60;，该实例不可下载
+- 采集任务整体状态为 &#x60;success&#x60; 并不代表每个实例都可下载。部分实例采集失败时，任务整体仍可能为 &#x60;success&#x60;，但失败实例的 &#x60;collectStatus&#x60; 为 &#x60;failed&#x60;，该实例不可下载
 - 采集任务已过期（&#x60;status&#x60; 为 &#x60;expired&#x60;）时不允许下载，返回400。采集结果在平台存储上仅保留有限时长，超期后被回收
 - 每个实例的下载次数上限为 **3 次**（&#x60;downloadTimes&#x60; 达到3后，第4次请求返回400）
 - 结果文件为该实例采集数据的打包压缩文件，接口返回预签名下载URL
@@ -4067,7 +4603,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -4146,8 +4682,8 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
 
 ## 注意事项
 
-- 仅状态为 &#x60;completed&#x60; 且结果未过保留期的采集任务才允许转存，否则返回400
-- 接口会先做一次过期判定：&#x60;completed&#x60; 但已超保留期的任务会被就地流转为 &#x60;expired&#x60;，随后被上面的 &#x60;completed&#x60; 校验拦下。因此结果已过期的任务同样不允许转存
+- 仅状态为 &#x60;success&#x60; 且结果未过保留期的采集任务才允许转存，否则返回400
+- 接口会先做一次过期判定：&#x60;success&#x60; 但已超保留期的任务会被就地流转为 &#x60;expired&#x60;，随后被上面的 &#x60;success&#x60; 校验拦下。因此结果已过期的任务同样不允许转存
 - &#x60;pending&#x60;/&#x60;running&#x60;/&#x60;failed&#x60; 状态的任务不允许转存：前两者结果尚未生成或不完整，后者没有可用结果
 - 校验不通过时不会创建任何转存记录，也不会下发转存作业
 - 需确保目标OSS Bucket已存在且有写入权限
@@ -4247,7 +4783,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -4377,7 +4913,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -4452,7 +4988,10 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
   /**
       *  创建导出模型任务。
 
-将指定训练任务产出的模型导出到用户指定的存储位置，支持指定模型格式和框架。
+将安全训练任务 &#x60;/output&#x60; 下的模型导出到用户指定的 OSS 位置。支持 &#x60;running&#x60;、&#x60;success&#x60;、
+&#x60;partial-success&#x60;、&#x60;failed&#x60; 和 &#x60;stopped&#x60; 状态；运行中的任务必须指定 &#x60;/output&#x60; 下的具体子目录。
+
+导出前会进行模型校验和存储空间检查。空间不足时，请扩容安全存储或清理无用文件后重试。
 
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
@@ -4508,7 +5047,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -4646,7 +5185,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -4789,7 +5328,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -4919,7 +5458,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -5060,7 +5599,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -5195,7 +5734,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -5350,7 +5889,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -5502,7 +6041,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -5630,7 +6169,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -5776,7 +6315,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -5913,7 +6452,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -6051,7 +6590,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -6202,7 +6741,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -6352,7 +6891,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -6513,7 +7052,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -6652,7 +7191,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -6770,7 +7309,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -6903,7 +7442,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -7024,7 +7563,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -7097,7 +7636,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
   }
 
   /**
-      *  获取数据集列表。
+      *  获取数据集版本列表。
 
 ## 接口查询说明
 
@@ -7169,7 +7708,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -7294,7 +7833,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -7434,7 +7973,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -7558,7 +8097,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -7694,7 +8233,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -7832,7 +8371,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -7955,7 +8494,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -8073,7 +8612,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -8200,7 +8739,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -8317,7 +8856,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -8457,7 +8996,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -8585,7 +9124,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -8659,6 +9198,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
 
   /**
       *  发起推理服务滚动更新
+
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
       * @param {string} opts.inferenceId - 推理服务 ID
@@ -8733,7 +9273,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -8858,7 +9398,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -8992,7 +9532,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -9134,7 +9674,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -9210,13 +9750,23 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
       *  创建推理服务
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
-      * @param {inferenceSpec} opts.inferenceSpec - 创建推理服务的规格
+      * @param {inferenceSpec} opts.inferenceSpec - 创建推理服务的规格。
+inferenceSpec.runtime.idleResourceEnabled、inferenceSpec.runtime.tidalResourceEnabled 分别为版本级闲时资源和潮汐资源使用开关，默认均为 false，允许同时开启。
+两个开关仅支持在顶层 runtime 配置，普通推理与多角色推理均统一作用于当前版本；resource 和各角色资源配置不支持这两个字段。
+闲时资源开启后使用 only 策略，仅非公共资源池下发，strict 队列生效；潮汐资源开启后下发工作负载顶层注解 volcano.sh/tidal-enabled&#x3D;true、volcano.sh/tidal-role&#x3D;consumer。
+允许通过滚动更新的 rolloutInferenceSpec.runtime 修改两个开关，未传的字段保留当前版本配置，显式 false 表示关闭；重启和扩缩容保留当前配置。
+
       * @param {logCollectConfig} [opts.logCollectConfig] - 日志采集配置  optional
       * @param {extendInferenceRequest} [opts.extend] - 推理服务扩展信息（如用户标签、资源组、关联产品等）  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
       * @param string inferenceId  Inference ID
+      * @param string purchaseId  公共池或共享池组合购买任务 ID；仅购买推理服务和专属网关时返回，前端需在创建专属网关时原样传回
+      * @param string gatewayResourceId  预生成的专属网关资源 ID；仅购买推理服务和专属网关时返回
+      * @param string purchaseState  组合购买任务状态；第一步创建草稿时为 DRAFT_WAIT_GATEWAY
+      * @param string buyId  交易确认页 ID；创建已有专属网关 Service 的新版本或其他单资源推理订单时返回
+      * @param string orderNo  交易订单号；创建已有专属网关 Service 的新版本或其他单资源推理订单时返回
       */
 
   createInference (opts, regionId = this.config.regionId, callback) {
@@ -9263,7 +9813,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -9336,7 +9886,9 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
   }
 
   /**
-      *  获取推理服务详情
+      *  获取推理服务详情。
+runtime.idleResourceEnabled、runtime.tidalResourceEnabled 返回当前版本的资源使用开关，关闭时也返回 false。
+
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
       * @param {string} opts.inferenceId - 推理服务 ID
@@ -9358,12 +9910,16 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
       * @param roleSet roleSet  多角色部署配置
       * @param resource resource  推理服务所需资源（如：CPU， 内存等）
       * @param runtime runtime  推理服务运行环境（如：镜像，命令行，环境变量等）
+
       * @param charge charge  计费信息
       * @param logCollectConfigDetail logCollectConfig  日志采集配置
       * @param userTag userTags
       * @param schedulePriority schedulePriority  调度优先级,非必填，默认使用系统优先级：normal-priority(10000)
       * @param resourceGroupInfo resourceGroupInfo  资源组信息
       * @param rolloutInfo rolloutInfo  滚动更新参数
+      * @param scaleSmsStatus scaleSms  该推理当前的手动扩缩容短信开关。两个字段都会返回；
+false 表示该方向成功后发送，true 表示不发送。未配置过时都是 false
+
       */
 
   describeInference (opts, regionId = this.config.regionId, callback) {
@@ -9401,7 +9957,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -9524,7 +10080,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -9642,7 +10198,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -9761,7 +10317,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -9880,7 +10436,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -9924,6 +10480,157 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
 
     let request = super.makeRequest(
       '/infer-regions/{regionId}/workspace/{workspaceId}/inferences/{inferenceId}/stop',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  扩缩推理服务实例数。可选 scaleSms 分别控制手动扩容、缩容成功后是否向所有者发送短信；
+不传 scaleSms 或不传其中某一方向时，不修改已保存的对应配置。
+副本数与当前相同时，没有其它配置会拒绝；传了 scaleSms 等配置则只更新这些配置，不发起扩缩。
+多角色比较 roleSet.replica 以及请求中每个角色的 replica。
+手动缩容普通 Deployment 时可在 scaleSpec.preferredPodNames 中指定尽力优先删除的 Pod：
+仅运行中的普通 Deployment 缩容支持；名单不能包含空名或重复名，数量不得超过减少的副本数；
+开启自动/定时扩缩容或滚动更新期间不支持；任一活动 Pod 未同时满足 Running 和 Ready 时
+跳过全部优先标记并继续普通缩容。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间ID
+      * @param {string} opts.inferenceId - 推理服务 ID
+      * @param {string} opts.inferenceId - 推理服务ID
+      * @param {scaleInfo} opts.scaleSpec - 扩缩容配置，支持普通实例与多角色实例伸缩
+      * @param {scaleSms} [opts.scaleSms] - 手动扩缩容成功短信开关，与 scaleSpec 并列。不传则不修改已保存配置。
+某一方向不传表示不修改该方向；false 表示该方向成功后发送，true 表示不发送。
+历史数据缺省两个方向都发送。
+副本数与当前相同且本字段带了任一方向时，只更新该开关，不发起扩缩
+  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param string requestId  请求ID
+      */
+
+  scaleInference (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  scaleInference"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling scaleInference"
+      )
+    }
+    if (opts.inferenceId === undefined || opts.inferenceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.inferenceId' when calling scaleInference"
+      )
+    }
+    if (opts.inferenceId === undefined || opts.inferenceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.inferenceId' when calling scaleInference"
+      )
+    }
+    if (opts.scaleSpec === undefined || opts.scaleSpec === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.scaleSpec' when calling scaleInference"
+      )
+    }
+
+    let postBody = {}
+    if (opts.scaleSpec !== undefined && opts.scaleSpec !== null) {
+      postBody['scaleSpec'] = opts.scaleSpec
+    }
+    if (opts.scaleSms !== undefined && opts.scaleSms !== null) {
+      postBody['scaleSms'] = opts.scaleSms
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId,
+      inferenceId: opts.inferenceId,
+      inferenceId: opts.inferenceId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call scaleInference with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/infer-regions/{regionId}/workspace/{workspaceId}/inferences/{inferenceId}/scale',
       'POST',
       pathParams,
       queryParams,
@@ -10008,7 +10715,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -10152,7 +10859,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -10297,7 +11004,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -10370,7 +11077,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
   }
 
   /**
-      *  更新推理服务
+      *  更新推理服务权限、所有者或服务描述
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
       * @param {string} opts.serviceName - 推理服务名称。
@@ -10423,7 +11130,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -10548,7 +11255,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -10675,7 +11382,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -10813,7 +11520,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -10942,7 +11649,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -11018,6 +11725,8 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
       *  获取指定推理服务的当前自动扩缩容规则配置。
 查询时 mode 缺省按 basic 补全返回；advanced 规则的 scaleUpOperator / scaleDownOperator
 缺省分别按 OR / AND 补全返回（不改写库中原值）
+result.resourceReservation 返回当前潮汐资源预留配置；历史未配置时返回 enabled&#x3D;false、expirationHours&#x3D;24，不改写历史数据。
+扩缩容关闭时 resourceReservation.enabled 返回 false。
 
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
@@ -11029,6 +11738,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
       * @param string scaleType  scale type, auto:for autoScale, cron:for cronScale, none:no scale configured
       * @param autoScale autoScale
       * @param cronScale cronScale
+      * @param resourceReservation resourceReservation  当前潮汐资源预留配置；历史未配置时返回 enabled&#x3D;false、expirationHours&#x3D;24
       */
 
   describeInferenceScale (opts, regionId = this.config.regionId, callback) {
@@ -11066,7 +11776,7 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -11140,9 +11850,14 @@ Batch 任务额外返回 &#x60;minAvailable&#x60; 和 &#x60;batchSummary&#x60;�
 
   /**
       *  为指定的推理服务创建自动扩缩容规则，包括基于指标的自动扩缩容（basic 扁平阈值 / advanced 双阈值）
-和基于时间的定时扩缩容。scaleType&#x3D;auto 时，mode 缺省为 basic；advanced 需配置 metrics、
+和基于时间的定时扩缩容。scaleType&#x3D;auto 时必须传入 autoScale，cron 或 none 时可省略该对象。
+省略 autoScale.mode 时由推理服务按 basic 处理。advanced 需配置 metrics、
 scaleUpFactor / scaleDownFactor（百分比整数，如 150/40），并可指定 scaleUpOperator /
-scaleDownOperator（缺省分别为 OR / AND）
+scaleDownOperator（缺省分别为 OR / AND）。支持 QPS 指标（basic &#x60;qpsThreshold&#x60; /
+advanced &#x60;metrics.qps&#x60;），仅适用于开启 queue-proxy 的普通 Deployment / LeaderWorkerSet。
+可通过 inferenceScaleSpec.resourceReservation 配置缩容时的潮汐资源预留，仅支持普通 Deployment 和 LWS，PD 不支持。
+开启预留必须同时提交有效的指标或定时策略，不能仅提交预留对象或在 scaleType&#x3D;none 时显式开启。
+省略整个预留对象时保留已有配置，历史未配置时默认关闭；传入对象但省略 expirationHours 时默认24小时，取值为1～720的整数。
 
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
@@ -11205,7 +11920,7 @@ scaleDownOperator（缺省分别为 OR / AND）
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -11279,7 +11994,12 @@ scaleDownOperator（缺省分别为 OR / AND）
 
   /**
       *  更新指定推理服务的自动扩缩容规则配置。请求体与创建接口相同，支持 basic / advanced 模式切换；
-advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
+advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值。
+scaleType&#x3D;auto 时必须传入 autoScale，省略 mode 时由推理服务按 basic 处理。cron 或 none 时可省略 autoScale。
+resourceReservation 与 autoScale、cronScale 平级，仅支持普通 Deployment 和 LWS，PD 不支持。
+开启预留必须同时提交有效的指标或定时策略；定时模式至少需要一条有效规则。
+省略整个预留对象时保留已有配置；传入对象但省略 expirationHours 时采用默认24小时，取值为1～720的整数。
+resourceReservation.enabled&#x3D;false 表示关闭预留；scaleType&#x3D;none 时同步关闭预留，不能显式传入 enabled&#x3D;true。
 
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
@@ -11342,7 +12062,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -11415,7 +12135,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
   }
 
   /**
-      *  删除指定推理服务的自动扩缩容规则，停止自动扩缩容功能
+      *  删除指定推理服务的自动扩缩容规则，停止自动扩缩容功能，并同步关闭潮汐资源预留
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
       * @param {string} opts.inferenceId - 推理服务 ID
@@ -11460,7 +12180,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -11603,7 +12323,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -11720,7 +12440,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -11850,7 +12570,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -11894,6 +12614,746 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
 
     let request = super.makeRequest(
       '/infer-regions/{regionId}/api/{apiType}/dedicatedGateways',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询已登记且有权访问节点池的第三方创建诊断结果。第三方可能只提供结论性报告，接口通过providerResult传递来源和完整内容，不要求细分阶段或补充证据，不生成新的判断。未获取到结果通过dataSources说明；查无可访问资源时返回资源不存在或不可访问。
+      * @param {Object} opts - parameters
+      * @param {string} opts.nodePoolId - 节点池ID
+      * @param {boolean} [opts.refresh] - 是否跳过诊断结果缓存；true时重新查询现有诊断信息，不触发资源变更，不保证信息实时更新  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param nodePoolCreationDiagnosis data
+      */
+
+  describeNodePoolCreationDiagnosis (
+    opts,
+    regionId = this.config.regionId,
+    callback
+  ) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeNodePoolCreationDiagnosis"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.nodePoolId === undefined || opts.nodePoolId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.nodePoolId' when calling describeNodePoolCreationDiagnosis"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.refresh !== undefined && opts.refresh !== null) {
+      queryParams['refresh'] = opts.refresh
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      nodePoolId: opts.nodePoolId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeNodePoolCreationDiagnosis with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/nodepool/{nodePoolId}/creation:diagnosis',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询已登记且有权访问节点的第三方创建诊断结果，通过providerResult传递来源和完整原始内容，可包含第三方结论，不要求拆分订单或创建阶段，也不生成后续查询计划。缺失结果通过dataSources说明；不支持以订单ID代替节点ID。
+      * @param {Object} opts - parameters
+      * @param {string} opts.nodeId - 节点ID
+      * @param {boolean} [opts.refresh] - 是否跳过诊断结果缓存；true时重新查询现有诊断信息，不触发资源变更  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param nodeCreationDiagnosis data
+      */
+
+  describeNodeCreationDiagnosis (
+    opts,
+    regionId = this.config.regionId,
+    callback
+  ) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeNodeCreationDiagnosis"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.nodeId === undefined || opts.nodeId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.nodeId' when calling describeNodeCreationDiagnosis"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.refresh !== undefined && opts.refresh !== null) {
+      queryParams['refresh'] = opts.refresh
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      nodeId: opts.nodeId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeNodeCreationDiagnosis with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/node/{nodeId}/creation:diagnosis',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询节点已记录的状态及租户可见活动故障，返回故障定义中的原始处理建议，不生成健康结论或应用错误根因。不传Pod上下文时仅允许查询自有节点；同时传入podId和queueId时，仅查询该Pod登记使用显卡的匹配故障，不查询节点整体状态。Pod上下文需有访问权限且与nodeId关联一致，共享池不可据此查询其他显卡或租户故障；上下文参数必须成对提供，关联缺失通过dataSources说明，不匹配或无权限时返回错误。已恢复或关闭故障不返回，映射缺失不能扩大查询范围。
+      * @param {Object} opts - parameters
+      * @param {string} opts.nodeId - 节点ID
+      * @param {boolean} [opts.refresh] - 是否跳过诊断结果缓存；true时重新查询现有节点状态和故障信息，不触发探测、修复或资源变更  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param nodeRuntimeDiagnosis data
+      */
+
+  describeNodeRuntimeDiagnosis (
+    opts,
+    regionId = this.config.regionId,
+    callback
+  ) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeNodeRuntimeDiagnosis"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.nodeId === undefined || opts.nodeId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.nodeId' when calling describeNodeRuntimeDiagnosis"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.refresh !== undefined && opts.refresh !== null) {
+      queryParams['refresh'] = opts.refresh
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      nodeId: opts.nodeId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeNodeRuntimeDiagnosis with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/node/{nodeId}/runtime:diagnosis',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询当前有权访问Pod的第三方调度诊断结果，按queueId和Pod UID定位。通过providerResult传递来源和完整原始内容，可包含第三方结论，不要求提供节点过滤、配额或排队位次明细，不重新执行调度或二次推断。缺失结果通过dataSources说明，由调用方决定是否需要其他信息。
+      * @param {Object} opts - parameters
+      * @param {string} opts.podId - Pod UID，可通过资源归属接口获取；不能传Pod名称或任务ID
+      * @param {string} opts.queueId - 队列ID
+      * @param {boolean} [opts.refresh] - 是否跳过诊断结果缓存；true时重新查询现有调度信息，不触发调度或资源变更  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param podSchedulingDiagnosis data
+      */
+
+  describePodSchedulingDiagnosis (
+    opts,
+    regionId = this.config.regionId,
+    callback
+  ) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describePodSchedulingDiagnosis"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.podId === undefined || opts.podId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.podId' when calling describePodSchedulingDiagnosis"
+      )
+    }
+    if (opts.queueId === undefined || opts.queueId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.queueId' when calling describePodSchedulingDiagnosis"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.queueId !== undefined && opts.queueId !== null) {
+      queryParams['queueId'] = opts.queueId
+    }
+    if (opts.refresh !== undefined && opts.refresh !== null) {
+      queryParams['refresh'] = opts.refresh
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      podId: opts.podId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describePodSchedulingDiagnosis with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/pod/{podId}/scheduling:diagnosis',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询当前尚未删除Pod的已登记状态、裁决和关联事件，包括正在删除的Pod，按queueId和Pod UID定位。podInfo始终包含phase、scheduledTime、verdictEventReason和creationTimestamp，可空字段无有效值时为null，缺失信息通过dataSources说明。已登记裁决作为原始数据返回，不在本次查询中重新分析或生成结论，不决定后续查询，也不自动获取节点故障或监控信息。共享池仅允许查询本人Pod。
+      * @param {Object} opts - parameters
+      * @param {string} opts.podId - Pod UID，可通过资源归属接口获取；不能传Pod名称或任务ID
+      * @param {string} opts.queueId - 队列ID
+      * @param {integer} [opts.eventLimit] - 返回最近关联事件的最大条数；按有效事件时间降序，同时间按eventUid排序。通过eventsTotal和eventsTruncated判断返回的事件是否完整  optional
+      * @param {boolean} [opts.refresh] - 是否跳过诊断结果缓存；true时重新查询现有Pod信息和事件，不保证信息实时更新  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param podRuntimeDiagnosis data
+      */
+
+  describePodRuntimeDiagnosis (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describePodRuntimeDiagnosis"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.podId === undefined || opts.podId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.podId' when calling describePodRuntimeDiagnosis"
+      )
+    }
+    if (opts.queueId === undefined || opts.queueId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.queueId' when calling describePodRuntimeDiagnosis"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.queueId !== undefined && opts.queueId !== null) {
+      queryParams['queueId'] = opts.queueId
+    }
+    if (opts.eventLimit !== undefined && opts.eventLimit !== null) {
+      queryParams['eventLimit'] = opts.eventLimit
+    }
+    if (opts.refresh !== undefined && opts.refresh !== null) {
+      queryParams['refresh'] = opts.refresh
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      podId: opts.podId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describePodRuntimeDiagnosis with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/pod/{podId}/runtime:diagnosis',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  批量查询当前区域内已登记且有权访问的资源归属。Pod直接匹配、任务ID匹配及下级展开均只返回尚未删除的Pod，包含正在删除的Pod，不包含历史已删除Pod；仅有历史匹配时返回未匹配反馈。按ID、名称或任务ID精确匹配，默认先匹配ID，再匹配名称，Pod最后匹配任务ID。data统一返回归属和匹配状态，通过queryIndex关联输入；单条记录的归属属性按cluster、nodePool、node、queue、pod分组。任务ID可对应多个Pod，结果resourceType均为pod。无匹配或无权访问时返回exist&#x3D;false反馈，不带资源子对象；taskId无匹配时请补充Pod信息或正确taskId。matchKind区分匹配方式，名称重名须确认。includeRelated&#x3D;true时展开下级资源。输入最多10个，data最多50条，无分页，超限返回错误且不返回部分result。每条记录都有顶层accessScope，exist&#x3D;false时为null；子对象或归属ID不代表对应诊断权限。
+      * @param {Object} opts - parameters
+      * @param {string} opts.resourceType - 查询类型：pod(容器组)/task(按任务ID查询Pod)/node(节点)/queue(队列)/nodePool(节点池)；task仅为入参查询类型，其响应资源类型为pod
+      * @param {boolean} [opts.includeRelated] - 是否展开已匹配资源的下级节点、队列、Pod，只展开权限内资源；Pod仅展开尚未删除的记录，包含正在删除的Pod。直接匹配、下级资源和未匹配反馈合计最多50条，超过时整次请求返回超限错误  optional
+      * @param {string} [opts.resources] - 同一区域的资源标识列表，1至10个，逗号分隔。pod支持UID、精确名称或任务ID；task仅支持用户业务taskId；其余类型支持ID或精确名称。一个任务ID可匹配多个Pod，无匹配时返回反馈记录，全部data合计最多50条；超限返回错误而非前50条  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param resourceAffiliation data
+      * @param integer total  返回记录数，等于data长度，范围1至50，包含未匹配反馈；不是匹配到的实际资源数，超限时不返回成功result
+      */
+
+  describeResourceAffiliations (
+    opts,
+    regionId = this.config.regionId,
+    callback
+  ) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeResourceAffiliations"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.resourceType === undefined || opts.resourceType === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.resourceType' when calling describeResourceAffiliations"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.resourceType !== undefined && opts.resourceType !== null) {
+      queryParams['resourceType'] = opts.resourceType
+    }
+    if (opts.includeRelated !== undefined && opts.includeRelated !== null) {
+      queryParams['includeRelated'] = opts.includeRelated
+    }
+    Object.assign(
+      queryParams,
+      super.buildArrayParam(opts.resources, 'resources')
+    )
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeResourceAffiliations with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/regions/{regionId}/resource:affiliations',
       'GET',
       pathParams,
       queryParams,
@@ -12018,7 +13478,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -12138,7 +13598,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -12263,7 +13723,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -12384,7 +13844,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -12501,7 +13961,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -12659,7 +14119,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -12774,7 +14234,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -12890,7 +14350,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -13001,7 +14461,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -13142,7 +14602,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -13253,7 +14713,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -13370,7 +14830,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -13450,6 +14910,9 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
       * @param {} [opts.desc] - 资源队列描述  optional
       * @param {} [opts.gpuQuotas] - GPU资源配额；未配置GPU配额时可不传  optional
       * @param {} [opts.cpuQuota] - CPU和内存资源配额；未配置普通资源配额时可不传  optional
+      * @param {} [opts.dequeueStrategy] - 队列出队策略，traverse 表示遍历，fifo 表示先进先出  optional
+      * @param {} [opts.idleResourceSharingMode] - 闲时资源共享模式，strict 表示严格模式，elastic 表示弹性模式  optional
+      * @param {} [opts.dynamicDeserved] - 是否开启动态 Deserved，仅公共池下的资源队列使用；开启后队列应得额度随队列内普通任务的资源申请量动态调整，不低于配置的应得额度，且不超过队列最大额度；不传表示不配置该开关，默认关闭  optional
       * @param {} [opts.taskPriority] - 是否开启任务优先级；不传表示不配置该策略  optional
       * @param {} [opts.taskPreempt] - 是否开启任务抢占；不传表示不配置该策略。仅传 taskPreempt 时，服务端会同时开启任务优先级  optional
       * @param {string} regionId - ID of the region
@@ -13499,6 +14962,18 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     if (opts.cpuQuota !== undefined && opts.cpuQuota !== null) {
       postBody['cpuQuota'] = opts.cpuQuota
     }
+    if (opts.dequeueStrategy !== undefined && opts.dequeueStrategy !== null) {
+      postBody['dequeueStrategy'] = opts.dequeueStrategy
+    }
+    if (
+      opts.idleResourceSharingMode !== undefined &&
+      opts.idleResourceSharingMode !== null
+    ) {
+      postBody['idleResourceSharingMode'] = opts.idleResourceSharingMode
+    }
+    if (opts.dynamicDeserved !== undefined && opts.dynamicDeserved !== null) {
+      postBody['dynamicDeserved'] = opts.dynamicDeserved
+    }
     if (opts.taskPriority !== undefined && opts.taskPriority !== null) {
       postBody['taskPriority'] = opts.taskPriority
     }
@@ -13513,7 +14988,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -13595,6 +15070,9 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
       * @param {} [opts.desc] - 资源队列描述；type&#x3D;base时使用  optional
       * @param {} [opts.gpuQuotas] - GPU资源配额；type&#x3D;gpu 或 type&#x3D;cpu 时进入配额更新逻辑，服务端会按请求体传入内容组装下游配额更新请求  optional
       * @param {} [opts.cpuQuota] - CPU和内存资源配额；type&#x3D;gpu 或 type&#x3D;cpu 时进入配额更新逻辑，服务端会按请求体传入内容组装下游配额更新请求  optional
+      * @param {} [opts.dequeueStrategy] - 队列出队策略，traverse 表示遍历，fifo 表示先进先出  optional
+      * @param {} [opts.idleResourceSharingMode] - 闲时资源共享模式，strict 表示严格模式，elastic 表示弹性模式  optional
+      * @param {} [opts.dynamicDeserved] - 是否开启动态 Deserved，仅公共池下的资源队列使用；开启后队列应得额度随队列内普通任务的资源申请量动态调整，不低于配置的应得额度，且不超过队列最大额度；不传表示不修改该开关  optional
       * @param {} [opts.taskPriority] - 是否开启任务优先级；type&#x3D;gpu或type&#x3D;cpu时可同步修改，不传表示不修改该策略  optional
       * @param {} [opts.taskPreempt] - 是否开启任务抢占；type&#x3D;gpu或type&#x3D;cpu时可同步修改，不传表示不修改该策略。仅传 taskPreempt 时，服务端会同时开启任务优先级  optional
       * @param {string} regionId - ID of the region
@@ -13647,6 +15125,18 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     if (opts.cpuQuota !== undefined && opts.cpuQuota !== null) {
       postBody['cpuQuota'] = opts.cpuQuota
     }
+    if (opts.dequeueStrategy !== undefined && opts.dequeueStrategy !== null) {
+      postBody['dequeueStrategy'] = opts.dequeueStrategy
+    }
+    if (
+      opts.idleResourceSharingMode !== undefined &&
+      opts.idleResourceSharingMode !== null
+    ) {
+      postBody['idleResourceSharingMode'] = opts.idleResourceSharingMode
+    }
+    if (opts.dynamicDeserved !== undefined && opts.dynamicDeserved !== null) {
+      postBody['dynamicDeserved'] = opts.dynamicDeserved
+    }
     if (opts.taskPriority !== undefined && opts.taskPriority !== null) {
       postBody['taskPriority'] = opts.taskPriority
     }
@@ -13662,7 +15152,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -13781,7 +15271,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -13892,7 +15382,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -14006,7 +15496,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -14141,7 +15631,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -14266,7 +15756,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -14393,7 +15883,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -14511,7 +16001,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -14649,7 +16139,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -14774,7 +16264,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -14914,7 +16404,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -15038,7 +16528,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -15170,7 +16660,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -15288,7 +16778,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -15381,6 +16871,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
 &#x60;createUserPin&#x60;: 创建人pin，精确匹配，支持多个。
 &#x60;appType&#x60;: 应用类型，精确匹配，支持单个。
 &#x60;queue&#x60;: 队列ID，精确匹配，支持单个。
+&#x60;queueType&#x60;: 队列类型，精确匹配，支持多个，可选(private,public,exclusive,security,sec-vm)。
 &#x60;permission&#x60;: 权限，精确匹配，支持单个，可选(public,private)。
 &#x60;ownerUser&#x60;: 所有者名称，模糊匹配，支持单个。
 &#x60;ownerUserPin&#x60;: 所有者pin，精确匹配，支持多个。
@@ -15438,7 +16929,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -15514,17 +17005,18 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
       *  在工作空间下创建一个Notebook实例，Notebook是基于Kubernetes的交互式开发环境，支持JupyterLab应用。
 
 ## 接口说明
-- **资源队列**: 必须选择一个队列，使用公共资源池时必须指定规格和逻辑可用区，使用私有资源池时必须指定CPU和内存，是否使用GPU可以按需选择。公共资源池队列ID固定为&#x60;joybuilder-public-queue&#x60;。
+- **资源队列**: 必须选择一个队列，使用公共资源池时必须指定规格和逻辑可用区，使用私有资源池时必须指定CPU和内存，是否使用GPU可以按需选择。公共资源池可传公共池子队列ID(&#x60;queue-&#x60;前缀，GPU/异构场景，可用区与物理集群以队列详情为准)，或固定传&#x60;joybuilder-public-queue&#x60;(CPU默认队列)；专享资源池队列ID固定为&#x60;joybuilder-exclusive-queue&#x60;。仅接受&#x60;queue-&#x60;前缀的真实队列ID与两个逻辑队列字面量，其他取值返回参数错误。
 - **镜像配置**: 支持公共镜像和自定义镜像，需要指定镜像来源(public/self)、镜像名称、镜像URL等信息。
 - **存储空间**: 使用用户个人存储，第一块存储默认作为工作目录，挂载到Notebook实例中&#x60;/mnt/workspace&#x60;目录下。支持cfs、oss、jpfs三种存储类型。&#x60;cfs&#x60;和&#x60;jpfs&#x60;类型存储只能选择与队列同vpc下的资源，使用私有资源池时跨vpc需要打通(vpcPeering)对等连接。
 - **数据集**: 可选择公共数据集或个人数据集。&#x60;cfs&#x60;和&#x60;jpfs&#x60;类型的数据集只能选择与队列同vpc下的数据集，使用私有资源池时跨vpc需要打通(vpcPeering)对等连接。
 - **模型**: 可选择公共模型或个人模型。&#x60;cfs&#x60;和&#x60;jpfs&#x60;类型的模型只能选择与队列同vpc下的模型，使用私有资源池时跨vpc需要打通(vpcPeering)对等连接。
 - **SSH连接**: 开启后需要选择一个与队列同vpc下的负载均衡(LB)，并设置一个未占用的监听端口，实例运行后可以通过LB的公网IP和端口进行SSH访问。公共资源池下LbSpec不为空仅表示需要公网访问；私有资源池下需要指定lbId和lbPort。公共资源池可通过LbSpec.lbEnable&#x3D;true开启公网访问，系统自动分配LB。
 - **公网出口**: 公共资源池可通过internetEgress.switchStatus&#x3D;on开启公网出口，并设置internetEgress.egressType&#x3D;SHARE_GATEWAY配置出公网访问方式，经平台共享NAT网关出公网。switchStatus必须显式传值，switchStatus&#x3D;off时关闭公网出口且egressType无效。设为SHARE_GATEWAY时，要求实例规格支持出公网(allowInternet&#x3D;true)，否则创建被拒绝。私有资源池暂不支持。
-- **计费配置**: 在私有资源池中创建Notebook时不计费，在公共资源池中创建Notebook时默认为按规格配置计费。
+- **计费配置**: 在私有资源池中创建Notebook时不计费；公共/专享资源池按用量计费。
 - **资源权限**: 支持设置工作空间中的资源归属权限(public/private)，管理员可查看工作空间中全部资源，其他用户只能查看归属自己的private权限的资源或public权限的资源。
 - **节点亲和性**: 公共资源池不支持设置节点亲和性(nodeAffinities)，仅私有资源池支持。
 - **环境变量**: 可通过envs配置最多100个用户环境变量；该参数可选，与平台系统变量同名时运行时以平台值为准。
+- **用户通知**: 可通过userNotifyConfig配置创建成功、创建失败、启动成功、启动失败事件的通知投递，当前仅支持sms短信通知。
 
 ## Notebook环境说明
 - Notebook通过(/home/.notebook_utils/notebook_start.sh)脚本启动，启动脚本不可更改。
@@ -15537,10 +17029,6 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
       * @param {string} opts.workspaceId - 工作空间ID
       * @param {string} [opts.clientToken] - 用于保证请求的幂等性。由客户端生成，并确保不同请求中该参数唯一，长度不超过64个字符。  optional
       * @param {notebookSpec} opts.notebookSpec - notebook配置。
-      * @param {chargeSpec} [opts.chargeSpec] - 计费配置。
-在私有资源池中创建Notebook时不计费并且参数无效。
-在公共资源池中创建Notebook时默认为按配置计费(postpaid_by_duration)，只支持按配置计费。
-  optional
       * @param {logCollectConfig} [opts.logCollectConfig] - 日志采集配置  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
@@ -15580,9 +17068,6 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     if (opts.notebookSpec !== undefined && opts.notebookSpec !== null) {
       postBody['notebookSpec'] = opts.notebookSpec
     }
-    if (opts.chargeSpec !== undefined && opts.chargeSpec !== null) {
-      postBody['chargeSpec'] = opts.chargeSpec
-    }
     if (opts.logCollectConfig !== undefined && opts.logCollectConfig !== null) {
       postBody['logCollectConfig'] = opts.logCollectConfig
     }
@@ -15595,7 +17080,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -15707,7 +17192,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -15792,6 +17277,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
 - 计费信息: 公共资源池的计费详情(私有资源池无计费信息)
 - 关机策略: 自动关机策略配置
 - 环境变量: 用户配置的环境变量列表
+- 用户通知: &#x60;result.notebook.userNotifyConfig&#x60; 返回用户通知投递配置列表（event → channels 映射），支持 &#x60;NotebookCreateSuccess&#x60;（创建成功）、&#x60;NotebookCreateFailed&#x60;（创建失败）、&#x60;NotebookStartSuccess&#x60;（启动成功）、&#x60;NotebookStartFailed&#x60;（启动失败），渠道当前仅支持 &#x60;sms&#x60;（短信通知）。
 
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
@@ -15837,7 +17323,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -15918,6 +17404,18 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
 - permission: 资源归属权限
 - ownerUserPin: 资源归属用户
 - internetEgress: 公网出口配置
+- userNotifyConfig: 用户通知投递配置列表（event → channels 映射）
+
+## 用户通知更新说明
+- 只允许修改启动成功（&#x60;NotebookStartSuccess&#x60;）和启动失败（&#x60;NotebookStartFailed&#x60;）规则。
+- 传入 &#x60;userNotifyConfig&#x60; 列表时覆盖全部启动规则，未包含的启动规则不再保留。
+- 创建成功（&#x60;NotebookCreateSuccess&#x60;）和创建失败（&#x60;NotebookCreateFailed&#x60;）规则始终保留，不受启动规则更新影响。
+
+**四种更新情形：**
+- 不传 &#x60;userNotifyConfig&#x60;：不更新用户通知配置。
+- 完整启动列表：传入两个启动事件，覆盖全部启动规则。
+- 只传一个启动事件：仅保留该启动事件的新规则，另一个启动事件的规则不再保留。
+- 传 &#x60;[]&#x60;：清空全部启动规则，创建成功/失败规则仍保留。
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
       * @param {string} opts.notebookId - notebook ID
@@ -15932,6 +17430,19 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
 - switchStatus必须显式传值，为on时开启公网出口，为off时关闭公网出口且egressType无效
 - **公共资源池**: switchStatus&#x3D;on时可设置 internetEgress.egressType&#x3D;SHARE_GATEWAY，经平台共享NAT网关出公网
 - **私有资源池**: 暂不支持公网出口配置  optional
+      * @param {array} [opts.userNotifyConfig] - 用户通知投递配置列表（event → channels 映射）
+
+## 用户通知更新说明
+- 只允许修改启动成功（&#x60;NotebookStartSuccess&#x60;）和启动失败（&#x60;NotebookStartFailed&#x60;）规则。
+- 传入 &#x60;userNotifyConfig&#x60; 列表时覆盖全部启动规则，未包含的启动规则不再保留。
+- 创建成功（&#x60;NotebookCreateSuccess&#x60;）和创建失败（&#x60;NotebookCreateFailed&#x60;）规则始终保留，不受启动规则更新影响。
+
+**四种更新情形：**
+- 不传 &#x60;userNotifyConfig&#x60;：不更新用户通知配置。
+- 完整启动列表：传入两个启动事件，覆盖全部启动规则。
+- 只传一个启动事件：仅保留该启动事件的新规则，另一个启动事件的规则不再保留。
+- 传 &#x60;[]&#x60;：清空全部启动规则，创建成功/失败规则仍保留。
+  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -15978,6 +17489,9 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     if (opts.internetEgress !== undefined && opts.internetEgress !== null) {
       postBody['internetEgress'] = opts.internetEgress
     }
+    if (opts.userNotifyConfig !== undefined && opts.userNotifyConfig !== null) {
+      postBody['userNotifyConfig'] = opts.userNotifyConfig
+    }
 
     let queryParams = {}
 
@@ -15988,7 +17502,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -16112,7 +17626,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -16191,23 +17705,17 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
 - 只允许停止状态(stopped)时操作。
 - 如果Notebook已经是运行状态(running)，则不会做任何操作。
 - 如果是其它状态，接口会返回错误。
-
-## 资源配置变更
-启动时支持更换资源配置(仅私有资源池):
-- 在公共资源池中的Notebook不允许变更资源配置，workloadSpec参数只能传null。
-- 在私有资源池中的Notebook不允许变更为公共资源池，但允许更换私有资源池中的其它队列。
-- 支持在启动时更换公网访问配置(LB)，或移除公网访问配置。公共资源池可通过lbEnable&#x3D;true开启公网访问。
+- 如需变更资源配置、公网访问配置，请在停止状态下调用updateResourceProperties接口。
 
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
       * @param {string} opts.notebookId - notebook ID
-      * @param {workloadSpec} [opts.workloadSpec] - 更换资源配置。不需要更换时需要传null。
-限制条件:
-在公共资源池中的Notebook不允许变更资源配置，只能传null。
-在私有资源池中的Notebook不允许变更为公共资源池，但允许更换私有资源池中的其它队列。
+      * @param {workloadSpec} [opts.workloadSpec] - **已废弃：** 更换资源配置。启动接口不再支持变更资源配置，请在停止状态下使用updateResourceProperties接口。
   optional
-      * @param {lbSpec} [opts.lbSpec] - 只支持私有资源池中的Notebook可以更换公网访问配置，公共资源池可通过lbEnable&#x3D;true开启公网访问。不需要更换时需要传null。  optional
-      * @param {boolean} [opts.removeLb] - 是否移除公网访问配置。  optional
+      * @param {lbSpec} [opts.lbSpec] - **已废弃：** 更换公网访问配置。启动接口不再支持变更公网访问配置，请在停止状态下使用updateResourceProperties接口。
+  optional
+      * @param {boolean} [opts.removeLb] - **已废弃：** 是否移除公网访问配置。启动接口不再支持移除公网访问配置，请在停止状态下使用updateResourceProperties接口。
+  optional
       * @param {string} regionId - ID of the region
       * @param {string} callback - callback
       @return {Object} result
@@ -16258,7 +17766,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -16383,7 +17891,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -16468,12 +17976,19 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
 - **代码配置**: 更新代码库挂载配置
 - **环境变量配置**: 新增、修改、删除或清空用户环境变量
 - **节点亲和性配置**: 更新节点调度亲和性规则
-- **调度优先级配置**: 更新调度优先级(taskPriority，仅开启优先级的私有池/专享资源池)
+- **调度优先级配置**: 更新调度优先级(taskPriority，是否可设置由队列配置动态决定)
+
+## 工作负载跨池规则
+- 安全队列(&#x60;security&#x60;/&#x60;sec-vm&#x60;)中的Notebook不允许变更任何资源属性
+- 不允许将资源配置变更为安全队列
+- 公共组(public公共池/exclusive专享池)内部：可更换队列与规格
+- 私有资源池(private)内部：可更换队列与资源配置
+- 公共组与私有资源池之间不允许互改
 
 ## 接口说明
 - 更新操作需要在Notebook停止状态下进行。
 - 更新存储、数据集、模型配置时需要确保新配置与队列的网络连通性。
-- 传null的字段表示不修改该属性。
+- 传null的字段表示不修改该属性；workloadSpec例外：一旦传入即按整套覆盖处理，无部分更新，详见workloadSpec参数说明。
 - envs不传或传null表示不修改，传空数组表示清空，传非空数组表示全量替换。
 
       * @param {Object} opts - parameters
@@ -16536,7 +18051,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -16613,8 +18128,9 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
 
 ## 接口说明
 - 仅支持处于 排队中(waiting) 或 停止(stopped) 状态的Notebook。
-- 仅私有资源池且队列开启了调度优先级时可设置。
-- 优先级取值范围为[1, 队列优先级上限]，数值越大优先级越高。
+- 是否可设置优先级及上限由队列配置动态决定（查询工作空间队列优先级配置），不按资源池类型固定。
+- 专享队列：必须设置优先级；私有/公共队列：队列开启优先级时可设置，未开启时传值被拒绝。
+- 优先级取值范围为[1, 队列优先级动态上限]，数值越大优先级越高。
 - 对处于 排队中(waiting) 状态的Notebook，新优先级会即时生效。
 
       * @param {Object} opts - parameters
@@ -16676,7 +18192,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -16818,7 +18334,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -16899,6 +18415,8 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
 - 容器数量和就绪容器数量
 - 重启次数
 - 状态异常时的原因和描述
+- 节点IP(公共池/专享池返回空)
+- 创建时间
 
       * @param {Object} opts - parameters
       * @param {string} opts.workspaceId - 工作空间ID
@@ -16944,7 +18462,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -17089,7 +18607,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -17236,7 +18754,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -17365,7 +18883,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -17503,7 +19021,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -17629,7 +19147,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -17754,7 +19272,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -17912,7 +19430,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -18058,7 +19576,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -18131,13 +19649,1574 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
   }
 
   /**
+      *  查询当前工作空间内有权查看的离线推理任务。
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间 ID
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页记录数，范围为 1 至 100。  optional
+      * @param {filter} [opts.filters] - 任务筛选项。支持 resourceId、name、state、createUserPin、createUser、queue、permission、ownerUserPin、ownerUser 和 workspaceId。名称类支持模糊匹配。operator 仅支持 eq。省略时不应用任务筛选。取值范围：数组长度 1-20。  optional
+      * @param {tagFilter} [opts.userTags] - 用户标签过滤。传标签键和值列表。省略时不按标签筛选。取值范围：数组长度 1-20。  optional
+      * @param {string} [opts.resourceGroupIds] - 资源组 ID 列表。省略时不按资源组筛选。取值范围：数组长度 1-20。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param integer totalCount  匹配记录总数
+      * @param offlineInferenceInfo offlineInferences
+      */
+
+  describeOfflineInferences (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeOfflineInferences"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling describeOfflineInferences"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+    Object.assign(queryParams, super.buildFilterParam(opts.filters, 'filters'))
+    Object.assign(
+      queryParams,
+      super.buildTagFilterParam(opts.userTags, 'userTags')
+    )
+    Object.assign(
+      queryParams,
+      super.buildArrayParam(opts.resourceGroupIds, 'resourceGroupIds')
+    )
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeOfflineInferences with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/offline-infer/{regionId}/workspace/{workspaceId}/offlineInference',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  在工作空间中创建离线推理任务。各资源组须解析到同一真实队列。HPC 规格须指定逻辑可用区和物理集群。调试模式只启动调试环境，正式任务按 IO 配置运行。可选择公共模型或私有模型。
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间 ID
+      * @param {string} [opts.clientToken] - 客户端幂等标识，同一请求重试时保持一致。最多 64 个字符。  optional
+      * @param {boolean} [opts.dryRun] - 仅执行创建校验。成功返回的 ID 不代表任务已创建。  optional
+      * @param {offlineInferenceSpec} opts.offlineInferenceSpec
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param string resourceId  任务 ID
+      */
+
+  createOfflineInference (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  createOfflineInference"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling createOfflineInference"
+      )
+    }
+    if (
+      opts.offlineInferenceSpec === undefined ||
+      opts.offlineInferenceSpec === null
+    ) {
+      throw new Error(
+        "Missing the required parameter 'opts.offlineInferenceSpec' when calling createOfflineInference"
+      )
+    }
+
+    let postBody = {}
+    if (opts.clientToken !== undefined && opts.clientToken !== null) {
+      postBody['clientToken'] = opts.clientToken
+    }
+    if (opts.dryRun !== undefined && opts.dryRun !== null) {
+      postBody['dryRun'] = opts.dryRun
+    }
+    if (
+      opts.offlineInferenceSpec !== undefined &&
+      opts.offlineInferenceSpec !== null
+    ) {
+      postBody['offlineInferenceSpec'] = opts.offlineInferenceSpec
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call createOfflineInference with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/offline-infer/{regionId}/workspace/{workspaceId}/offlineInference',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  按 ID 查询任务详情。
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间 ID
+      * @param {string} opts.resourceId - 任务 ID
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param offlineInferenceDetail offlineInference
+      */
+
+  describeOfflineInference (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeOfflineInference"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling describeOfflineInference"
+      )
+    }
+    if (opts.resourceId === undefined || opts.resourceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.resourceId' when calling describeOfflineInference"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId,
+      resourceId: opts.resourceId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeOfflineInference with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/offline-infer/{regionId}/workspace/{workspaceId}/offlineInference/{resourceId}',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  修改任务名称、描述、可见性或归属人，至少传一项。
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间 ID
+      * @param {string} opts.resourceId - 任务 ID
+      * @param {string} [opts.name] - 名称。长度为 1 至 64 个字符。  optional
+      * @param {string} [opts.description] - 描述。最多 256 个字符。  optional
+      * @param {string} [opts.permission] - 资源权限。  optional
+      * @param {string} [opts.ownerUserPin] - 归属用户pin。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  updateOfflineInference (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  updateOfflineInference"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling updateOfflineInference"
+      )
+    }
+    if (opts.resourceId === undefined || opts.resourceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.resourceId' when calling updateOfflineInference"
+      )
+    }
+
+    let postBody = {}
+    if (opts.name !== undefined && opts.name !== null) {
+      postBody['name'] = opts.name
+    }
+    if (opts.description !== undefined && opts.description !== null) {
+      postBody['description'] = opts.description
+    }
+    if (opts.permission !== undefined && opts.permission !== null) {
+      postBody['permission'] = opts.permission
+    }
+    if (opts.ownerUserPin !== undefined && opts.ownerUserPin !== null) {
+      postBody['ownerUserPin'] = opts.ownerUserPin
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId,
+      resourceId: opts.resourceId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call updateOfflineInference with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/offline-infer/{regionId}/workspace/{workspaceId}/offlineInference/{resourceId}',
+      'PUT',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  异步删除已停止或已结束的任务，回收任务 PVC 并软删除任务记录。正在运行的任务须先停止。
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间 ID
+      * @param {string} opts.resourceId - 任务 ID
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  deleteOfflineInference (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  deleteOfflineInference"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling deleteOfflineInference"
+      )
+    }
+    if (opts.resourceId === undefined || opts.resourceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.resourceId' when calling deleteOfflineInference"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId,
+      resourceId: opts.resourceId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call deleteOfflineInference with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/offline-infer/{regionId}/workspace/{workspaceId}/offlineInference/{resourceId}',
+      'DELETE',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  在任务处于 stopped 且无在途操作时修改下一轮推理配置，包括队列与资源规格(resource)、系统提示词、窗口排序大小、读取块数、Ray 参数、推理引擎参数、调试模式、环境变量及普通状态事件短信订阅规则，至少传入一项。其中收费池（公共池/共享池）内部可更换队列或规格，私有池内部可更换队列或资源，不允许在收费池与私有池之间切换。禁止修改镜像、模型、存储挂载、Checkpoint 与自定义脚本。保存后保持 stopped 状态，下次启动生效。
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间 ID
+      * @param {string} opts.resourceId - 任务 ID
+      * @param {offlineInferenceResourceSpec} [opts.resource]   optional
+      * @param {string} [opts.systemPrompt] - 全局系统提示词，传空串清空，不传不修改。  optional
+      * @param {integer} [opts.sortWindowSize] - Ray Data 窗口排序大小，0 表示关闭，仅局部更新输入配置。最小值为 0。  optional
+      * @param {integer} [opts.overrideNumBlocks] - Ray Data 读取块数，0 表示恢复自动计算，仅局部更新输入配置。最小值为 0。  optional
+      * @param {integer} [opts.targetMaxBlockSize] - 每个数据块的最大字节数（bytes），0 表示恢复默认 128MB，null 或不传表示不修改，仅局部更新输入配置。最小值为 0。  optional
+      * @param {offlineInferenceRayParams} [opts.rayParams]   optional
+      * @param {offlineInferenceInferParams} [opts.inferParams]   optional
+      * @param {boolean} [opts.debugMode] - 调试模式开关。  optional
+      * @param {array} [opts.envs] - 用户环境变量列表，最多 100 项；不传不修改，传 [] 清空。  optional
+      * @param {array} [opts.userNotifyConfig] - 普通状态事件短信订阅规则；不传不修改，传 [] 清空。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  updateOfflineInferenceResource (
+    opts,
+    regionId = this.config.regionId,
+    callback
+  ) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  updateOfflineInferenceResource"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling updateOfflineInferenceResource"
+      )
+    }
+    if (opts.resourceId === undefined || opts.resourceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.resourceId' when calling updateOfflineInferenceResource"
+      )
+    }
+
+    let postBody = {}
+    if (opts.resource !== undefined && opts.resource !== null) {
+      postBody['resource'] = opts.resource
+    }
+    if (opts.systemPrompt !== undefined && opts.systemPrompt !== null) {
+      postBody['systemPrompt'] = opts.systemPrompt
+    }
+    if (opts.sortWindowSize !== undefined && opts.sortWindowSize !== null) {
+      postBody['sortWindowSize'] = opts.sortWindowSize
+    }
+    if (
+      opts.overrideNumBlocks !== undefined &&
+      opts.overrideNumBlocks !== null
+    ) {
+      postBody['overrideNumBlocks'] = opts.overrideNumBlocks
+    }
+    if (
+      opts.targetMaxBlockSize !== undefined &&
+      opts.targetMaxBlockSize !== null
+    ) {
+      postBody['targetMaxBlockSize'] = opts.targetMaxBlockSize
+    }
+    if (opts.rayParams !== undefined && opts.rayParams !== null) {
+      postBody['rayParams'] = opts.rayParams
+    }
+    if (opts.inferParams !== undefined && opts.inferParams !== null) {
+      postBody['inferParams'] = opts.inferParams
+    }
+    if (opts.debugMode !== undefined && opts.debugMode !== null) {
+      postBody['debugMode'] = opts.debugMode
+    }
+    if (opts.envs !== undefined && opts.envs !== null) {
+      postBody['envs'] = opts.envs
+    }
+    if (opts.userNotifyConfig !== undefined && opts.userNotifyConfig !== null) {
+      postBody['userNotifyConfig'] = opts.userNotifyConfig
+    }
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId,
+      resourceId: opts.resourceId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call updateOfflineInferenceResource with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/offline-infer/{regionId}/workspace/{workspaceId}/offlineInference/{resourceId}:resource',
+      'PUT',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  异步启动已停止的任务。任务须处于 stopped 且没有在途操作；启动后进入 queuing，复用原任务 ID、挂载 PVC、Checkpoint、累计进度和原订单。开启交易时要求原订单有效，不重复下单。
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间 ID
+      * @param {string} opts.resourceId - 任务 ID
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  startOfflineInference (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  startOfflineInference"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling startOfflineInference"
+      )
+    }
+    if (opts.resourceId === undefined || opts.resourceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.resourceId' when calling startOfflineInference"
+      )
+    }
+
+    let postBody = {}
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId,
+      resourceId: opts.resourceId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call startOfflineInference with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/offline-infer/{regionId}/workspace/{workspaceId}/offlineInference/{resourceId}:start',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  异步停止排队中、启动中、运行中或失败的任务，等待计算资源退出。任务记录和挂载 PVC 保留。开启交易的计费资源有在途操作时不允许停止；已停止的任务直接返回成功。
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间 ID
+      * @param {string} opts.resourceId - 任务 ID
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  stopOfflineInference (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  stopOfflineInference"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling stopOfflineInference"
+      )
+    }
+    if (opts.resourceId === undefined || opts.resourceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.resourceId' when calling stopOfflineInference"
+      )
+    }
+
+    let postBody = {}
+
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId,
+      resourceId: opts.resourceId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call stopOfflineInference with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/offline-infer/{regionId}/workspace/{workspaceId}/offlineInference/{resourceId}:stop',
+      'POST',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  分页查询任务事件。
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间 ID
+      * @param {string} opts.resourceId - 任务 ID
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页记录数，范围为 1 至 100。  optional
+      * @param {string} [opts.startTime] - 开始时间，格式 yyyy-MM-dd HH:mm:ss。省略时不限制开始时间。取值范围：格式为 yyyy-MM-dd HH:mm:ss 的时间字符串。  optional
+      * @param {string} [opts.endTime] - 结束时间，格式 yyyy-MM-dd HH:mm:ss。省略时不限制结束时间。取值范围：格式为 yyyy-MM-dd HH:mm:ss 的时间字符串。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param offlineInferenceEvent events
+      * @param integer totalCount  事件总数
+      */
+
+  getOfflineInferenceEvents (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  getOfflineInferenceEvents"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling getOfflineInferenceEvents"
+      )
+    }
+    if (opts.resourceId === undefined || opts.resourceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.resourceId' when calling getOfflineInferenceEvents"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+    if (opts.startTime !== undefined && opts.startTime !== null) {
+      queryParams['startTime'] = opts.startTime
+    }
+    if (opts.endTime !== undefined && opts.endTime !== null) {
+      queryParams['endTime'] = opts.endTime
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId,
+      resourceId: opts.resourceId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call getOfflineInferenceEvents with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/offline-infer/{regionId}/workspace/{workspaceId}/offlineInference/{resourceId}:events',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询任务的 Pod。
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间 ID
+      * @param {string} opts.resourceId - 任务 ID
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param offlineInferencePod pods
+      */
+
+  getOfflineInferencePods (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  getOfflineInferencePods"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling getOfflineInferencePods"
+      )
+    }
+    if (opts.resourceId === undefined || opts.resourceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.resourceId' when calling getOfflineInferencePods"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId,
+      resourceId: opts.resourceId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call getOfflineInferencePods with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/offline-infer/{regionId}/workspace/{workspaceId}/offlineInference/{resourceId}:pods',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  按长连接读取任务 Pod 日志。响应类型为 text/event-stream，服务逐段转发原始日志文本，调用方需读取响应流。
+      * @param {Object} opts - parameters
+      * @param {string} opts.workspaceId - 工作空间 ID
+      * @param {string} opts.resourceId - 任务 ID
+      * @param {string} opts.podName - Pod 名称
+      * @param {integer} [opts.tailLines] - 从日志末尾读取的行数，最小值为 0，默认 10000。  optional
+      * @param {string} [opts.containerName] - 容器名称，省略时读取默认容器。取值范围：长度 1-63 个字符。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      */
+
+  getOfflineInferenceLogs (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  getOfflineInferenceLogs"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.workspaceId === undefined || opts.workspaceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.workspaceId' when calling getOfflineInferenceLogs"
+      )
+    }
+    if (opts.resourceId === undefined || opts.resourceId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.resourceId' when calling getOfflineInferenceLogs"
+      )
+    }
+    if (opts.podName === undefined || opts.podName === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.podName' when calling getOfflineInferenceLogs"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.tailLines !== undefined && opts.tailLines !== null) {
+      queryParams['tailLines'] = opts.tailLines
+    }
+    if (opts.containerName !== undefined && opts.containerName !== null) {
+      queryParams['containerName'] = opts.containerName
+    }
+
+    let pathParams = {
+      regionId: regionId,
+      workspaceId: opts.workspaceId,
+      resourceId: opts.resourceId,
+      podName: opts.podName
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call getOfflineInferenceLogs with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/offline-infer/{regionId}/workspace/{workspaceId}/offlineInference/{resourceId}/pod/{podName}:logs',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  通过管理路由查询账号下可见的工作空间离线推理任务，实际可见范围由工作空间和资源权限决定。
+      * @param {Object} opts - parameters
+      * @param {string} opts.apiType - 接口类型，固定 admin
+      * @param {integer} [opts.pageNumber] - 页码，从 1 开始。  optional
+      * @param {integer} [opts.pageSize] - 每页记录数，范围为 1 至 100。  optional
+      * @param {filter} [opts.filters] - 任务筛选项。支持 resourceId、name、state、createUserPin、createUser、queue、permission、ownerUserPin、ownerUser 和 workspaceId。名称类支持模糊匹配。operator 仅支持 eq。省略时不应用任务筛选。取值范围：数组长度 1-20。  optional
+      * @param {tagFilter} [opts.userTags] - 用户标签过滤。传标签键和值列表。省略时不按标签筛选。取值范围：数组长度 1-20。  optional
+      * @param {string} [opts.resourceGroupIds] - 资源组 ID 列表。省略时不按资源组筛选。取值范围：数组长度 1-20。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param integer totalCount  匹配记录总数
+      * @param offlineInferenceInfo offlineInferences
+      */
+
+  adminDescribeOfflineInferences (
+    opts,
+    regionId = this.config.regionId,
+    callback
+  ) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  adminDescribeOfflineInferences"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.apiType === undefined || opts.apiType === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.apiType' when calling adminDescribeOfflineInferences"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.pageNumber !== undefined && opts.pageNumber !== null) {
+      queryParams['pageNumber'] = opts.pageNumber
+    }
+    if (opts.pageSize !== undefined && opts.pageSize !== null) {
+      queryParams['pageSize'] = opts.pageSize
+    }
+    Object.assign(queryParams, super.buildFilterParam(opts.filters, 'filters'))
+    Object.assign(
+      queryParams,
+      super.buildTagFilterParam(opts.userTags, 'userTags')
+    )
+    Object.assign(
+      queryParams,
+      super.buildArrayParam(opts.resourceGroupIds, 'resourceGroupIds')
+    )
+
+    let pathParams = {
+      regionId: regionId,
+      apiType: opts.apiType
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call adminDescribeOfflineInferences with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/offline-infer/{regionId}/api/{apiType}/offlineInference',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
       *  查询当前用户可见的规格以及售卖状态。
 ## 接口说明
 - 按可访问可用区、资源池类型和规格类型过滤可见资源。
 - 返回结果按规格类型和可用区聚合，并标记每个规格是否有库存。
 
       * @param {Object} opts - parameters
-      * @param {string} [opts.category] - 规格类型。  optional
+      * @param {string} [opts.category] - 规格类型。按资源池是否包含该类型过滤。  optional
       * @param {string} opts.poolType - 资源池类型。&#x60;public&#x60; 为公共资源池，&#x60;exclusive&#x60; 为专享公共池。
       * @param {string} [opts.hpcClusterName] - HPC物理集群名称，仅 &#x60;category&#x3D;hpc&#x60; 时有效。  optional
       * @param {boolean} [opts.dryRun] - 为 &#x60;true&#x60; 时不调用库存接口，返回规格均标记为可售，用于测试验证和前端分类渲染。  optional
@@ -18189,7 +21268,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -18233,6 +21312,253 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
 
     let request = super.makeRequest(
       '/public-pool/{regionId}/flavors',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询当前用户在指定地域可见的公共池导航树（分类→可用区→节点池），不含规格。
+
+## 接口说明
+- 固定返回公共资源池（&#x60;PoolType&#x3D;public&#x60;），不接受传参。
+- 按用户可访问可用区和内外场属性过滤可见节点池。
+- 物理集群作为节点池属性：仅 &#x60;hpc&#x60; 类型节点池有值，&#x60;gpu&#x60;/&#x60;cpu&#x60; 为空串。
+- 层级：分类→可用区→节点池，同一可用区下可聚合多个节点池。
+
+      * @param {Object} opts - parameters
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param categoryNav categoryNavs
+      */
+
+  describePublicFlavorsByQueuePre (
+    opts,
+    regionId = this.config.regionId,
+    callback
+  ) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describePublicFlavorsByQueuePre"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describePublicFlavorsByQueuePre with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/public-pool/{regionId}/publicFlavorsByQueuePre',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  按公共队列查可用规格并试算售卖状态。
+
+## 接口说明
+- 入参为公共队列ID，试算副本数固定为1。
+- 队列需为叶子队列（&#x60;isLeaf&#x3D;true&#x60;），非叶子队列返回 &#x60;INVALID_ARGUMENT&#x60;。
+- 按队列卡型匹配本地规格，调用库存试算，返回结构与 &#x60;describeFlavors&#x60; 对齐（&#x60;categoryFlavors&#x60;）。
+- 物理集群来源：队列所属节点池反查管理集群ID。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.queueId - 公共队列ID，必填。需为叶子队列。
+      * @param {string} opts.category - 规格类型，按接口1选中的category过滤。节点池含多个category时按此过滤队列规格。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param categoryFlavor categoryFlavors
+      */
+
+  describePublicFlavorsByQueue (
+    opts,
+    regionId = this.config.regionId,
+    callback
+  ) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describePublicFlavorsByQueue"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.queueId === undefined || opts.queueId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.queueId' when calling describePublicFlavorsByQueue"
+      )
+    }
+    if (opts.category === undefined || opts.category === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.category' when calling describePublicFlavorsByQueue"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.queueId !== undefined && opts.queueId !== null) {
+      queryParams['queueId'] = opts.queueId
+    }
+    if (opts.category !== undefined && opts.category !== null) {
+      queryParams['category'] = opts.category
+    }
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describePublicFlavorsByQueue with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/public-pool/{regionId}/publicFlavorsByQueue',
       'GET',
       pathParams,
       queryParams,
@@ -18320,7 +21646,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -18364,6 +21690,245 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
 
     let request = super.makeRequest(
       '/public-pool/{regionId}/flavorDetails',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  按规格查询计费项信息。
+
+## 接口说明
+- 先取规格绑定的 &#x60;resourcePackFlavor&#x60;，再按该标识反查计费项配置。
+- 返回该计费项的标准计费项、抵扣计费项与计费名称；规格未关联计费项时 &#x60;billingName&#x60; 为空串、两个列表为空数组，&#x60;resourcePackFlavor&#x60; 原样返回。
+
+      * @param {Object} opts - parameters
+      * @param {string} opts.flavorId - 规格ID。
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param string flavorId  规格ID。
+      * @param string billingName  计费名称。规格的 resourcePackFlavor 未关联计费项时为空串。
+      * @param string normBilling
+      * @param string resourcePackFlavor  规格绑定的资源包规格标识，原样返回（可能未关联计费项）。
+      * @param string deductBilling
+      */
+
+  describeFlavorBillingItems (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeFlavorBillingItems"
+      )
+    }
+
+    opts = opts || {}
+
+    if (opts.flavorId === undefined || opts.flavorId === null) {
+      throw new Error(
+        "Missing the required parameter 'opts.flavorId' when calling describeFlavorBillingItems"
+      )
+    }
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: regionId,
+      flavorId: opts.flavorId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeFlavorBillingItems with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/public-pool/{regionId}/flavors/{flavorId}/billingItems',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
+      *  查询资源保障包可购资源（购买页展示）。
+
+## 接口说明
+- 按资源分类、可用区筛选公共池，返回全部匹配池的可购资源与规格；&#x60;category&#x60; 与 &#x60;zone&#x60; 不传均不过滤。
+- 按 category+zoneId+hpcCluster 分组返回，同组多池合并为一个 &#x60;resourcePackPool&#x60;。
+- 按计费名称（billingName）维度的可售算力，100&#x3D;一张等效卡，来自 Scale 实时查询。
+- 每个计费名称附 GPU 厂商（vendor）与资源包规格标识；未关联计费项的规格组不返回。
+- queueId 取自 Scale 节点池层级返回的用户父队列 ID，组内多池合并取首个非空值，未创建时为空串。
+
+      * @param {Object} opts - parameters
+      * @param {string} [opts.category] - 资源分类，不传不过滤；取值范围 gpu、hpc。  optional
+      * @param {string} [opts.zone] - 可用区；&#x60;center_random&#x60; 或边缘逻辑可用区编码。不传则不按可用区过滤。  optional
+      * @param {string} regionId - ID of the region
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param resourcePackPool pools
+      */
+
+  describeResourcePack (opts, regionId = this.config.regionId, callback) {
+    if (typeof regionId === 'function') {
+      callback = regionId
+      regionId = this.config.regionId
+    }
+
+    if (regionId === undefined || regionId === null) {
+      throw new Error(
+        "Missing the required parameter 'regionId' when calling  describeResourcePack"
+      )
+    }
+
+    opts = opts || {}
+
+    let postBody = null
+    let queryParams = {}
+    if (opts.category !== undefined && opts.category !== null) {
+      queryParams['category'] = opts.category
+    }
+    if (opts.zone !== undefined && opts.zone !== null) {
+      queryParams['zone'] = opts.zone
+    }
+
+    let pathParams = {
+      regionId: regionId
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call describeResourcePack with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/public-pool/{regionId}/resourcePacks:describe',
       'GET',
       pathParams,
       queryParams,
@@ -18450,7 +22015,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -18580,7 +22145,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -18698,7 +22263,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -18831,7 +22396,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -18948,7 +22513,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -19066,7 +22631,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -19184,7 +22749,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -19302,7 +22867,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -19421,7 +22986,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -19551,7 +23116,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']
@@ -19667,7 +23232,7 @@ advanced 使用 metrics 双阈值，basic 使用 *Threshold 扁平阈值
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.14'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  jdaip/1.0.65'
     }
 
     let contentTypes = ['application/json']

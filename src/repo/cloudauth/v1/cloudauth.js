@@ -30,7 +30,7 @@ Service._services[serviceId] = true
 
 /**
  * cloudauth service.
- * @version 1.0.19
+ * @version 1.0.20
  */
 
 class CLOUDAUTH extends Service {
@@ -74,7 +74,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -182,7 +182,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -284,7 +284,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -386,7 +386,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -488,7 +488,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -590,7 +590,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -692,7 +692,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -794,7 +794,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -896,7 +896,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -998,7 +998,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -1100,7 +1100,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -1202,7 +1202,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -1304,7 +1304,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -1406,7 +1406,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -1508,7 +1508,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -1610,7 +1610,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -1715,7 +1715,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -1817,7 +1817,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -1912,7 +1912,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -2007,7 +2007,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -2080,6 +2080,101 @@ class CLOUDAUTH extends Service {
   }
 
   /**
+      *  查询所有支持的银行(新版, 天威接口文档5.2.9.3)
+      * @param {Object} opts - parameters
+      * @param {string} callback - callback
+      @return {Object} result
+      * @param boolean success  认证结果true 成功, false 失败
+      * @param boolean hasException  是否有异常 true 有异常, false 无异常
+      * @param string code  认证结果状态码
+      * @param string message  认证结果
+      * @param string detail  字符串形式的查询结果，内容为json，银行列表为数组，每项包含id(银行ID)和bankName(银行名称)
+      */
+
+  queryBankListNew (opts, callback) {
+    opts = opts || {}
+
+    let postBody = null
+    let queryParams = {}
+
+    let pathParams = {
+      regionId: 'jdcloud'
+    }
+
+    let headerParams = {
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
+    }
+
+    let contentTypes = ['application/json']
+    let accepts = ['application/json']
+
+    // 扩展自定义头
+    if (opts['x-extra-header']) {
+      for (let extraHeader in opts['x-extra-header']) {
+        headerParams[extraHeader] = opts['x-extra-header'][extraHeader]
+      }
+
+      if (Array.isArray(opts['x-extra-header']['content-type'])) {
+        contentTypes = opts['x-extra-header']['content-type']
+      } else if (typeof opts['x-extra-header']['content-type'] === 'string') {
+        contentTypes = opts['x-extra-header']['content-type'].split(',')
+      }
+
+      if (Array.isArray(opts['x-extra-header']['accept'])) {
+        accepts = opts['x-extra-header']['accept']
+      } else if (typeof opts['x-extra-header']['accept'] === 'string') {
+        accepts = opts['x-extra-header']['accept'].split(',')
+      }
+    }
+
+    let formParams = {}
+
+    let returnType = null
+
+    this.config.logger(
+      `call queryBankListNew with params:\npathParams:${JSON.stringify(
+        pathParams
+      )},\nqueryParams:${JSON.stringify(
+        queryParams
+      )}, \nheaderParams:${JSON.stringify(
+        headerParams
+      )}, \nformParams:${JSON.stringify(
+        formParams
+      )}, \npostBody:${JSON.stringify(postBody)}`,
+      'DEBUG'
+    )
+
+    let request = super.makeRequest(
+      '/query:bankListNew',
+      'GET',
+      pathParams,
+      queryParams,
+      headerParams,
+      formParams,
+      postBody,
+      contentTypes,
+      accepts,
+      returnType,
+      callback
+    )
+
+    return request.then(
+      function (result) {
+        if (callback && typeof callback === 'function') {
+          return callback(null, result)
+        }
+        return result
+      },
+      function (error) {
+        if (callback && typeof callback === 'function') {
+          return callback(error)
+        }
+        return Promise.reject(error)
+      }
+    )
+  }
+
+  /**
       *  查询城市下银行分行列表
       * @param {Object} opts - parameters
       * @param {string} opts.bankCode - 银行代码
@@ -2121,7 +2216,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -2223,7 +2318,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -2325,7 +2420,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -2427,7 +2522,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -2541,7 +2636,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -2643,7 +2738,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -2771,7 +2866,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -2881,7 +2976,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -2983,7 +3078,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -3109,7 +3204,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -3211,7 +3306,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -3329,7 +3424,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -3447,7 +3542,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -3560,7 +3655,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -3668,7 +3763,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -3777,7 +3872,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
@@ -3870,7 +3965,7 @@ class CLOUDAUTH extends Service {
     }
 
     let headerParams = {
-      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.19'
+      'User-Agent': 'JdcloudSdkNode/1.0.0  cloudauth/1.0.20'
     }
 
     let contentTypes = ['application/json']
